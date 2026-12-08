@@ -508,106 +508,113 @@
     z-index: 3;
   }
 
-  /* 2-Row Vintage Brass-Bezel Green Session Indicator Module (inside TK/S cards above digital readout) */
+  /* Unframed 2-Row Green Session Lamps Directly on Steel + Small "SESSIONS" Brass Caption Plaque */
   .session-lamp-rack {
     position: relative;
     z-index: 3;
     width: 100%;
-    max-width: 180px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 3px 8px 4px;
-    border-radius: 4px;
-    background:
-      radial-gradient(circle at 14% 20%, rgba(152, 78, 20, 0.36) 0%, transparent 45%),
-      radial-gradient(circle at 86% 82%, rgba(145, 72, 18, 0.34) 0%, transparent 42%),
-      linear-gradient(180deg, #434950 0%, #272b31 35%, #171a1e 100%);
-    border: 1.5px solid #0d0f12;
-    box-shadow:
-      0 4px 10px rgba(0, 0, 0, 0.92),
-      inset 0 1px 0 rgba(220, 225, 232, 0.20),
-      inset 0 0 6px rgba(0, 0, 0, 0.85);
-  }
-  .sess-rack-hdr {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 0 1px;
+    gap: 5px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
   }
-  .sess-rack-lbl {
-    font-family: "Courier New", Consolas, monospace;
-    font-size: 7.4px;
+  .sessions-plaque {
+    position: relative;
+    height: 16px;
+    padding: 0 16px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 8px 50%, rgba(22, 12, 4, 0.72) 0%, rgba(138, 68, 16, 0.38) 48%, transparent 78%),
+      radial-gradient(circle at calc(100% - 8px) 50%, rgba(22, 12, 4, 0.72) 0%, rgba(138, 68, 16, 0.38) 48%, transparent 78%),
+      repeating-linear-gradient(-19deg, transparent 0px, transparent 11px, rgba(20, 10, 0, 0.20) 12px, transparent 13px),
+      linear-gradient(180deg, #bf934c 0%, #8e6424 30%, #5e4014 62%, #78531c 86%, #3b270a 100%);
+    border: 1px solid #140d04;
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.88),
+      inset 0 0 6px rgba(16, 8, 0, 0.76),
+      inset 0 1px 0 rgba(248, 220, 162, 0.46);
+  }
+  .sessions-plaque .rivet {
+    width: 5.4px;
+    height: 5.4px;
+  }
+  .sessions-plaque .rivet::before {
+    width: 3.6px;
+    height: 1px;
+  }
+  .sessions-plaque .rivet.left  { left: 4px; }
+  .sessions-plaque .rivet.right { right: 4px; }
+  .sessions-plaque-text {
+    font-family: "Courier New", "Cambria", serif;
+    font-size: 8.8px;
     font-weight: 800;
-    letter-spacing: 0.75px;
-    color: #c7b79a;
+    letter-spacing: 1.1px;
+    color: #120901;
     text-transform: uppercase;
-    text-shadow: 0 1px 1px #000;
+    text-shadow: 0 1px 0 rgba(250, 220, 155, 0.56);
+    white-space: nowrap;
     line-height: 1;
-  }
-  .sess-rack-cnt {
-    font-family: "Courier New", Consolas, monospace;
-    font-size: 7.5px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    color: #9aa3ad;
-    line-height: 1;
-  }
-  .sess-rack-cnt.active {
-    color: #63ff98;
-    text-shadow: 0 0 6px rgba(48, 245, 115, 0.65);
   }
   .sess-lamps-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    align-content: center;
-    justify-content: flex-start;
-    gap: 3.5px 4.5px;
-    min-height: 25px;
-    padding: 2.5px 5px;
-    border-radius: 2.5px;
-    background: linear-gradient(180deg, #060907 0%, #0d130f 50%, #050706 100%);
-    border: 1px solid #262b27;
-    box-shadow:
-      inset 0 2px 6px rgba(0, 0, 0, 0.96),
-      0 1px 0 rgba(205, 185, 150, 0.12);
+    align-content: flex-start;
+    justify-content: center;
+    gap: 4px 5px;
+    width: 100%;
+    max-width: 104px;
+    min-height: 28px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
   }
   .sess-lamp {
     position: relative;
-    width: 10.5px;
-    height: 10.5px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    border: 1.4px solid #7d5b28;
-    background: radial-gradient(circle at 36% 32%, #1e4f2d 0%, #0a2112 58%, #040d07 100%);
+    border: 1.8px solid #8a662f;
+    outline: 1px solid #0c0e11;
+    background: radial-gradient(circle at 36% 32%, #1f5230 0%, #092011 58%, #030b05 100%);
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.95),
-      inset 0 1px 1.2px rgba(205, 255, 220, 0.24);
+      0 2.5px 4px rgba(0, 0, 0, 0.94),
+      inset 0 1px 1.4px rgba(210, 255, 225, 0.26);
     transition: background 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     flex-shrink: 0;
   }
   .sess-lamps-row.dense {
-    gap: 3px 3px;
-    padding: 2.5px 3.5px;
+    max-width: 122px;
+    gap: 3.5px 3.5px;
   }
   .sess-lamps-row.dense .sess-lamp {
-    width: 9.2px;
-    height: 9.2px;
+    width: 10.5px;
+    height: 10.5px;
+    border-width: 1.5px;
   }
   .sess-lamp.active {
-    border-color: #c2f0ad;
-    background: radial-gradient(circle at 36% 32%, #f0fff4 0%, #45ff83 34%, #0fc44c 70%, #05521d 100%);
+    border-color: #d6b26d;
+    background: radial-gradient(circle at 36% 32%, #f4fff7 0%, #4aff87 34%, #0fc74d 70%, #05521d 100%);
     box-shadow:
-      0 0 6px rgba(52, 255, 118, 0.94),
-      0 0 12px rgba(18, 210, 82, 0.55),
+      0 2px 4px rgba(0, 0, 0, 0.9),
+      0 0 7px rgba(52, 255, 118, 0.95),
+      0 0 14px rgba(18, 215, 84, 0.55),
       inset 0 1px 1.5px #ffffff;
   }
   .sess-overflow-tag {
     font-family: "Courier New", Consolas, monospace;
-    font-size: 7.5px;
+    font-size: 8px;
     font-weight: 800;
     color: #9be8b0;
+    text-shadow: 0 1px 2px #000;
     margin-left: 1px;
   }
 
@@ -1081,8 +1088,13 @@
   }
   body[data-view="6"] .pod-tks .session-lamp-rack,
   body[data-view="dual6"] .pod-tks .session-lamp-rack {
-    margin-top: -3px;
+    margin-top: -1px;
     margin-bottom: 4px;
+  }
+  body[data-view="3"] .sess-lamps-row,
+  body[data-view="6"] .sess-lamps-row,
+  body[data-view="dual6"] .sess-lamps-row {
+    max-width: 156px;
   }
 
   /* 3 DIALS Mode: Hero-sized 296px instruments centered on the square board */
@@ -1102,10 +1114,8 @@
     margin: -6px 0;
   }
   body[data-view="3"] .pod-tks .session-lamp-rack {
-    max-width: 216px;
-    margin-top: -2px;
-    margin-bottom: 5px;
-    padding: 4px 10px 5px;
+    margin-top: 2px;
+    margin-bottom: 6px;
   }
   body[data-view="3"] .readout-frame {
     max-width: 216px;
@@ -1133,31 +1143,32 @@
     padding: 4px 8px 4px 5px;
     border-radius: 6px;
   }
-  /* TK/S Cards in ALL 12 Mode: Nameplate at Top, 2-Row Session Lights in Middle, Digital Block at Card Bottom */
+  /* TK/S Cards in ALL 12 Mode:
+     Top    : Small "SESSIONS" Brass Caption Plaque + 2 Rows of Unframed Green Lamps Directly on Steel
+     Bottom : TK/S Brass Plaque Directly on Top of Digital Instrument Block */
   body[data-view="all12"] .instrument-pod.pod-tks {
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr auto auto;
     align-content: stretch;
     align-items: stretch;
-    row-gap: 3px;
+    row-gap: 4px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .dial-stage {
     grid-column: 1;
     grid-row: 1 / 4;
     align-self: center;
   }
-  body[data-view="all12"] .instrument-pod.pod-tks .nameplate {
-    grid-column: 2;
-    grid-row: 1;
-    height: 22px;
-    align-self: start;
-  }
   body[data-view="all12"] .instrument-pod.pod-tks .session-lamp-rack {
     grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 2px;
+    gap: 4px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .nameplate {
+    grid-column: 2;
     grid-row: 2;
+    height: 22px;
     align-self: end;
-    max-width: none;
-    width: 100%;
-    padding: 2.5px 6px 3.5px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .readout-frame {
     grid-column: 2;
@@ -2473,9 +2484,10 @@
 
         ${def.metric === "tks" ? `
         <div class="session-lamp-rack" id="sess-rack-${def.sys}" title="Concurrent Sessions: 0 Running / 1 Allowed">
-          <div class="sess-rack-hdr">
-            <span class="sess-rack-lbl">SESSIONS</span>
-            <span class="sess-rack-cnt" id="sess-cnt-${def.sys}">0/1</span>
+          <div class="sessions-plaque">
+            <span class="rivet left" style="--r:${14 + idx * 17}deg"></span>
+            <span class="sessions-plaque-text">SESSIONS</span>
+            <span class="rivet right" style="--r:${-19 + idx * 23}deg"></span>
           </div>
           <div class="sess-lamps-row" id="sess-lamps-${def.sys}"></div>
         </div>` : ""}
@@ -2845,7 +2857,6 @@
     const running = Math.max(0, Math.min(allowed, Math.round(slotState.runningSessions || 0)));
     const rackEl = document.getElementById(`sess-rack-${slotState.key}`);
     const rowEl = document.getElementById(`sess-lamps-${slotState.key}`);
-    const cntEl = document.getElementById(`sess-cnt-${slotState.key}`);
     if (!rowEl || !rackEl) return;
 
     const maxVisibleBulbs = 16; // 2 rows × up to 8 bulbs
@@ -2871,10 +2882,6 @@
     lamps.forEach((lamp, i) => {
       lamp.classList.toggle("active", i < (running > 0 ? Math.max(1, litCount) : 0));
     });
-    if (cntEl) {
-      cntEl.textContent = `${running}/${allowed}`;
-      cntEl.classList.toggle("active", running > 0);
-    }
     rackEl.title = `Concurrent Sessions: ${running} Running / ${allowed} Allowed`;
   }
 
