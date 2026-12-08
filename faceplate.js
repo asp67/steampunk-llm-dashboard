@@ -6,7 +6,7 @@ const Kesselhaus = (() => {
   const manifoldY = 705;
   const sessionWell = [167, 852, 294, 94];
   const dualViews = new Set(["dual6", "all12"]);
-  const rotaryControls = new Set(["source", "dials", "setup"]);
+  const rotaryControls = new Set(["source", "dials"]);
   const meters = [
     { x: 322, y: 447, rx: 147, ry: 155, window: [233, 639, 180, 39], hub: [302, 428, 40, 40] },
     { x: 755, y: 447, rx: 146, ry: 155, window: [667, 638, 180, 41], hub: [735, 428, 40, 40] },
@@ -15,7 +15,9 @@ const Kesselhaus = (() => {
   const svgNS = "http://www.w3.org/2000/svg";
   const footerReadouts = [[1052, 881, 80, 36], [1169, 881, 80, 36], [1286, 881, 79, 36]];
   const controlAxisY = 144;
-  const controlLampRadius = 68;
+  const knobOuterRadius = 48.5;
+  const leverBaseRadiusX = 24;
+  const leverBaseOffsetX = 1;
   const originalControls = [[265, 116], [435, 70], [580, 70], [758, 140], [933, 70], [1121, 87], [1280, 116]];
   const controls = [
     { id: "source", center: 150, label: "Source", title: "SOURCE", positions: ["1", "2", "1+2"] },
@@ -23,7 +25,7 @@ const Kesselhaus = (() => {
     { id: "reset", center: 594, label: "Reset peaks", title: "RESET MAX" },
     { id: "dials", center: 816, label: "Dial count", title: "GAUGES", positions: ["3", "6", "12"] },
     { id: "simulate", center: 1038, label: "Simulation", title: "SIMULATE" },
-    { id: "setup", center: 1260, label: "Setup", title: "SETUP", positions: ["RUN", "OPEN"] }
+    { id: "setup", center: 1260, label: "Setup", title: "SETUP" }
   ];
   let svg;
   let live;
@@ -209,17 +211,17 @@ const Kesselhaus = (() => {
   }
 
   function plateMarkup({ id, center, title, positions }) {
-    const labels = positions ?? [""];
-    const rows = labels.map((label, i) => {
-      const y = (i - (labels.length - 1)/2) * 21;
-      const x = Math.sqrt(controlLampRadius ** 2 - y ** 2);
-      return `${lampMarkup(x, y, i)}
-        <text class="photo-plate-position" x="101" y="${y+4.5}">${label}</text>`;
-    }).join("");
+    const edge = rotaryControls.has(id) ? knobOuterRadius : leverBaseOffsetX + leverBaseRadiusX;
+    const lampX = 20;
+    const rows = positions ? positions.map((label, i) => {
+      const y = (i - (positions.length - 1)/2) * 21;
+      return `${lampMarkup(lampX, y, i)}
+        <text class="photo-plate-position" x="52" y="${y+4.5}">${label}</text>`;
+    }).join("") : lampMarkup(lampX, 0, 0);
 
-    return `<g id="photo-plate-${id}" transform="translate(${center} ${controlAxisY})">
+    return `<g id="photo-plate-${id}" transform="translate(${center+edge} ${controlAxisY})">
       ${rows}
-      <g transform="translate(42 -58) scale(.94 .87)">
+      <g transform="translate(4 -58) scale(.9 .87)">
         <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"
           transform="translate(0 2)" fill="#130d09" opacity=".8"/>
         <g clip-path="url(#photo-control-plaque)">
@@ -227,7 +229,7 @@ const Kesselhaus = (() => {
           <g mask="url(#photo-plaque-lettering)">${slice([245, 218, 37, 32], [30, 6, 56, 20])}</g>
         </g>
       </g>
-      <text class="photo-plate-title" x="97" y="-40">${title}</text>
+      <text class="photo-plate-title" x="56.65" y="-40">${title}</text>
     </g>`;
   }
 
@@ -267,14 +269,14 @@ const Kesselhaus = (() => {
   function actuatorMarkup({ id, center }) {
     const rotary = rotaryControls.has(id);
     const part = rotary ? `
-      <circle cy="3" r="48.5" fill="#130d09" opacity=".8"/>
+      <circle cy="3" r="${knobOuterRadius}" fill="#130d09" opacity=".8"/>
       <g clip-path="url(#photo-rotary-disc)">
         <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
       </g>
       <circle r="46.75" fill="none" stroke="#291d14" stroke-width="1.5"/>
       <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".43"/>
     ` : `
-      <ellipse cx="1" cy="3.5" rx="24" ry="23" fill="#140b06" opacity=".77"/>
+      <ellipse cx="${leverBaseOffsetX}" cy="3.5" rx="${leverBaseRadiusX}" ry="23" fill="#140b06" opacity=".77"/>
       <ellipse rx="23" ry="23" fill="url(#photo-switch-well)"/>
       <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
       <g class="photo-actuator photo-lever" id="photo-actuator-${id}">
@@ -308,8 +310,11 @@ const Kesselhaus = (() => {
   }
 
   function setSetupOpen(open) {
-    rotateActuator("setup", open ? 47 : 0);
-    setLamp("setup", open ? 1 : 0);
+    flipActuator("setup", open);
+    setLamp("setup", open ? 0 : -1);
+    const button = get("photo-control-setup");
+    button.setAttribute("aria-controls", "config-page");
+    button.setAttribute("aria-expanded", open);
   }
 
   function meterMarkup(def, photo, ticks, bulb) {
