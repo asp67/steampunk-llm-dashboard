@@ -5,7 +5,7 @@ A vintage steampunk single-page telemetry console for monitoring up to **two liv
 ## Highlights
 
 - **Photographic faceplate**. The 3-dial mode uses the original Kesselhaus image as its cabinet, bezels, and lower trim. The 6- and 12-dial views rearrange photographed parts around the live gauges.
-- **Switchgear**. Turn the left rotary knob to cycle through sources and the middle rotary knob to change dial count. The photographed levers flip to show their state, and RESET MAX springs back after use. Hover over the switches for their functions. Use the far-right knob for setup. Click any of the three lower readouts to cycle metrics for one endpoint. Dual views show both endpoints in each window; clicking a readout swaps the two rows.
+- **Switchgear**. Turn the left rotary knob to cycle through sources and the middle rotary knob to change dial count. The photographed levers flip to show their state, and RESET MAX springs back after use. Hover over the switches for their functions. Use the far-right knob for setup. Brass plates identify the controls, and yellow lamps mark the selected positions. Click a lower readout to cycle metrics for one endpoint. Dual views keep Slot 1 above Slot 2 in each window.
 
 - **Up to 2 configurable inference endpoints**. Three large LLM dials show TK/S, KV USE, and PREFILL. The 6- and 12-dial views add three smaller hardware dials per endpoint. In Dual-6 and 12-dial modes, the two instrument banks sit side by side where space permits.
 - **Lower telemetry strip**. Each visible endpoint has a 2×8 session matrix with one green lamp per active session and metal blanking plugs for unconfigured slots. The strip also holds the live trace and digital hardware readings.

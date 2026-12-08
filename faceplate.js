@@ -15,13 +15,12 @@ const Kesselhaus = (() => {
   const svgNS = "http://www.w3.org/2000/svg";
   const footerReadouts = [[1052, 881, 80, 36], [1169, 881, 80, 36], [1286, 881, 79, 36]];
   const controls = [
-    ["source", 212, 85, 106, 106, "Source", "SOURCE"],
-    ["idle", 397, 89, 76, 82, "Idle zero", "IDLE ZERO"],
-    ["reset", 542, 89, 76, 82, "Reset peaks", "RESET MAX"],
-    ["dials", 702, 84, 112, 106, "Dial count", "GAUGES"],
-    ["simulate", 895, 89, 76, 82, "Simulation", "SIMULATE"],
-    ["metrics", 1083, 89, 76, 82, "Change digital readings", "READOUTS"],
-    ["setup", 1227, 84, 106, 106, "Setup", "SETUP"]
+    ["source", 212, 85, 106, 106, "Source", { x: 100, width: 106, title: "SOURCE", positions: ["1", "2", "1+2"] }],
+    ["idle", 402, 89, 66, 82, "Idle zero", { x: 469, width: 77, title: "IDLE ZERO" }],
+    ["reset", 550, 89, 60, 82, "Reset peaks", { x: 614, width: 81, title: "RESET MAX" }],
+    ["dials", 702, 84, 112, 106, "Dial count", { x: 816, width: 84, title: "GAUGES", positions: ["3", "6", "12"] }],
+    ["simulate", 901, 89, 64, 82, "Simulation", { x: 970, width: 105, title: "SIMULATE" }],
+    ["setup", 1227, 84, 106, 106, "Setup", { x: 1335, width: 97, title: "SETUP", positions: ["RUN", "OPEN"] }]
   ];
   let svg;
   let live;
@@ -79,6 +78,30 @@ const Kesselhaus = (() => {
           <stop offset=".915" stop-color="#fff"/>
           <stop offset="1" stop-color="#000"/>
         </linearGradient>
+        <linearGradient id="photo-brass-plate" x1="0%" y1="0%" x2="95%" y2="100%">
+          <stop stop-color="#b79661"/>
+          <stop offset=".18" stop-color="#ddbf86"/>
+          <stop offset=".58" stop-color="#af8b57"/>
+          <stop offset=".86" stop-color="#997347"/>
+          <stop offset="1" stop-color="#b89763"/>
+        </linearGradient>
+        <linearGradient id="photo-lamp-bezel" x1="12%" y1="8%" x2="92%" y2="92%">
+          <stop stop-color="#271a10"/>
+          <stop offset=".45" stop-color="#8f6c43"/>
+          <stop offset=".82" stop-color="#21150b"/>
+          <stop offset="1" stop-color="#6f5234"/>
+        </linearGradient>
+        <radialGradient id="photo-lamp-glass" cx="38%" cy="28%" r="74%">
+          <stop stop-color="#765832"/>
+          <stop offset=".36" stop-color="#584020"/>
+          <stop offset="1" stop-color="#23180f"/>
+        </radialGradient>
+        <radialGradient id="photo-lamp-yellow" cx="47%" cy="46%" r="62%">
+          <stop stop-color="#fffad1"/>
+          <stop offset=".46" stop-color="#ffe76c"/>
+          <stop offset=".77" stop-color="#ffc335"/>
+          <stop offset="1" stop-color="#ac6420"/>
+        </radialGradient>
         <clipPath id="photo-rotary-disc"><circle r="47"/></clipPath>
         <clipPath id="photo-switch-socket">
           <path clip-rule="evenodd" d="M -23 0 A 23 23 0 1 0 23 0 A 23 23 0 1 0 -23 0
@@ -140,45 +163,38 @@ const Kesselhaus = (() => {
           <text x="876" y="876" id="photo-trace-ep2"></text>
         </g>
         ${footerReadouts.map((area, i) =>
-          `<g class="photo-stat" tabindex="0" role="button" aria-label="Change digital readings">
+          `<g class="photo-stat">
             <title></title>${rect(area, "url(#photo-digital-glass)", 3)}
             ${aperture([area[0]+5, area[1]+4, area[2]-10, area[3]-8], `photo-stat-${i}`)}
           </g>`).join("")}
         <g id="photo-stat-slots" aria-hidden="true" pointer-events="none"></g>
       </g>
       <g id="photo-controls">
-        <g aria-hidden="true" pointer-events="none">${controls.map(actuatorMarkup).join("")}</g>
+        <g aria-hidden="true" pointer-events="none">
+          ${controlBacking("former-readouts", 1121, 87)}
+          ${controls.map(actuatorMarkup).join("")}
+          ${controls.map(plateMarkup).join("")}
+        </g>
         ${controls.map(([id,x,y,w,h,label]) =>
           `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}">
             <button xmlns="http://www.w3.org/1999/xhtml" id="photo-control-${id}" class="photo-control"
               type="button" aria-label="${label}"></button>
           </foreignObject>`).join("")}
-        <g class="photo-control-labels" aria-hidden="true" pointer-events="none">
-          ${controls.map(([, x,, w,,, label]) =>
-            `<text x="${x + w/2}" y="82">${label}</text>`).join("")}
-          <text id="photo-source-state" class="photo-control-state" x="265" y="195"></text>
-          <text id="photo-gauge-state" class="photo-control-state" x="758" y="195"></text>
-          <text id="photo-idle-state" class="photo-control-state" x="479" y="158"></text>
-          <text id="photo-sim-state" class="photo-control-state" x="977" y="158"></text>
-          <g id="photo-toggle-indicators"></g>
-        </g>
       </g>`;
     host.prepend(svg);
     svg.querySelector("#photo-scope-mount").appendChild(canvas);
     for (const def of gaugeDefs) makeGauge(def);
     for (const [id] of controls) {
       get(`photo-control-${id}`).addEventListener("click", () => {
-        if (id === "metrics") cycleMetrics();
-        else {
-          if (id === "reset") pulseReset();
-          bind[id]();
-        }
+        if (id === "reset") pulseReset();
+        bind[id]();
       });
     }
+    setSetupOpen(false);
     for (const item of svg.querySelectorAll(".photo-stat")) {
       item.addEventListener("click", cycleMetrics);
       item.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
+        if (item.getAttribute("role") === "button" && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
           cycleMetrics();
         }
@@ -186,18 +202,61 @@ const Kesselhaus = (() => {
     }
   }
 
+  function plateMarkup([id, , , , , , { x, width: w, title, positions }]) {
+    const h = positions ? (positions.length === 3 ? 96 : 76) : 53;
+    const y = 140 - h / 2;
+    const midpoint = w / 2;
+    const mount = (cx, cy) => `<g transform="translate(${cx} ${cy})">
+      <circle r="2.6" fill="#604026" stroke="#d6b87b" stroke-width=".6"/>
+      <path d="M-1.6 1 1.6 -1" stroke="#292018" stroke-width=".75"/>
+    </g>`;
+    const rows = positions ? positions.map((position, i) => {
+      const cy = 35 + 20*i;
+      return `<text class="photo-plate-position" x="${w*.36}" y="${cy+4.8}">${position}</text>
+        ${lampMarkup(w*.74, cy, i)}`;
+    }).join("") : lampMarkup(midpoint, 36, 0);
+
+    return `<g class="photo-control-plate" id="photo-plate-${id}" transform="translate(${x} ${y})">
+      <rect x="1.5" y="2.5" width="${w}" height="${h}" rx="5" fill="#160d06" opacity=".8"/>
+      <rect width="${w}" height="${h}" rx="4" fill="url(#photo-brass-plate)" stroke="#4b3521" stroke-width="1.5"/>
+      <rect x="2.5" y="2.5" width="${w-5}" height="${h-5}" rx="2.5" fill="url(#photo-iron-tile)" opacity=".15"/>
+      <rect x="2.5" y="2.5" width="${w-5}" height="${h-5}" rx="2.5" fill="none" stroke="#eed5a3" stroke-width=".7" opacity=".57"/>
+      ${mount(6, h-6)}${mount(w-6, h-6)}
+      <text class="photo-plate-title" x="${midpoint}" y="18">${title}</text>
+      ${rows}
+    </g>`;
+  }
+
+  function lampMarkup(x, y, position) {
+    return `<g class="photo-control-lamp" data-position="${position}" data-lit="false" transform="translate(${x} ${y})">
+      <circle r="8.6" cy=".8" fill="#4a311c" stroke="#d3a870" stroke-width=".6"/>
+      <circle r="7.5" fill="url(#photo-lamp-bezel)"/>
+      <circle r="5.9" fill="url(#photo-lamp-glass)" stroke="#2b1d0f" stroke-width=".55"/>
+      <circle class="photo-control-light" r="5.7" fill="url(#photo-lamp-yellow)"/>
+      <ellipse cx="-1.65" cy="-2.25" rx="1.65" ry=".8" fill="#fff5ce" opacity=".41"/>
+    </g>`;
+  }
+
+  function setLamp(id, position) {
+    for (const lamp of get(`photo-plate-${id}`).querySelectorAll(".photo-control-lamp")) {
+      lamp.dataset.lit = String(Number(lamp.dataset.position) === position);
+    }
+  }
+
+  function controlBacking(id, center, width) {
+    const repairMask = `photo-clearance-${id}`;
+    return `<g transform="translate(${center-width/2} 83)">
+      <defs><mask id="${repairMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="111">
+        <rect width="${width}" height="111" rx="1" fill="url(#photo-steel-mask)"/>
+      </mask></defs>
+      <g mask="url(#${repairMask})">${slice([991, 83, 96, 111], [0, 0, width, 111])}</g>
+    </g>`;
+  }
+
   function actuatorMarkup([id, x, , w]) {
     const rotary = rotaryControls.has(id);
     const center = x + w / 2;
-    const backingWidth = id === "dials" ? 140 : rotary ? 116 : 70;
-    const repairMask = `photo-clearance-${id}`;
-    const backing = `<g transform="translate(${center-backingWidth/2} 83)">
-      <defs><mask id="${repairMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${backingWidth}" height="111">
-        <rect width="${backingWidth}" height="111" rx="1" fill="url(#photo-steel-mask)"/>
-      </mask></defs>
-      <g mask="url(#${repairMask})">${slice([991, 83, 96, 111], [0, 0, backingWidth, 111])}</g>
-    </g>`;
-
+    const backing = controlBacking(id, center, id === "dials" ? 140 : rotary ? 116 : 70);
     const part = rotary ? `
       <circle cy="3" r="48.5" fill="#130d09" opacity=".8"/>
       <g clip-path="url(#photo-rotary-disc)">
@@ -229,16 +288,19 @@ const Kesselhaus = (() => {
     const lever = get("photo-actuator-reset");
     for (const animation of lever.getAnimations()) animation.cancel();
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 140 : 300;
-    lever.animate([
+    setLamp("reset", 0);
+    const stroke = lever.animate([
       { transform: "scaleY(1)" },
       { transform: "scaleY(-1)", offset: .36 },
       { transform: "scaleY(-1)", offset: .64 },
       { transform: "scaleY(1)" }
     ], { duration, easing: "ease-in-out" });
+    stroke.onfinish = () => setLamp("reset", -1);
   }
 
   function setSetupOpen(open) {
     rotateActuator("setup", open ? 47 : 0);
+    setLamp("setup", open ? 1 : 0);
   }
 
   function meterMarkup(def, photo, ticks, bulb) {
@@ -359,9 +421,11 @@ const Kesselhaus = (() => {
       rack.setAttribute("aria-hidden", String(!visible));
       rack.setAttribute("transform", dual ? `translate(${167 + 149*i} 869) scale(.49)` : "translate(167 856)");
     }
-    const metricSwitch = get("photo-control-metrics");
-    metricSwitch.setAttribute("aria-label", dual ? "Swap endpoint rows" : "Change digital readings");
-    flipActuator("metrics", metricGroup === 0);
+    for (const readout of svg.querySelectorAll(".photo-stat")) {
+      readout.setAttribute("role", dual ? "img" : "button");
+      if (dual) readout.removeAttribute("tabindex");
+      else readout.setAttribute("tabindex", "0");
+    }
     renderMetrics(lastMetrics);
   }
 
@@ -440,37 +504,35 @@ const Kesselhaus = (() => {
     lastMetrics = metrics;
     if (!svg || metrics.length < 6) return;
     const dual = dualViews.has(currentView);
-    const order = metricGroup ? [1, 0] : [0, 1];
     const shortValue = (value) => String(value).match(/-?\d+(?:\.\d+)?\s*[KMG%]?/i)?.[0].trim() || "--";
     const describe = ({ label, value }) => `${label.replace(/<br\s*\/?>/gi, " ")} ${value}`;
 
     for (let i = 0; i < 3; i++) {
       const cell = get(`photo-stat-${i}`);
-      const item = metrics[metricGroup*3 + i];
-      const readings = dual ? order.map((slot) => metrics[slot*3 + i]) : [item];
+      const readings = dual ? [metrics[i], metrics[i+3]] : [metrics[metricGroup*3 + i]];
       if (dual) {
         const innerWidth = footerReadouts[i][2] - 10;
         cell.innerHTML = readings.map(({ value }, row) => `
-          <svg x="8" y="${17 * row - 3}" width="${innerWidth - 8}" height="16.5" data-endpoint="${order[row]+1}">
+          <svg x="8" y="${17 * row - 3}" width="${innerWidth - 8}" height="16.5" data-endpoint="${row+1}">
             ${live.digits(shortValue(value), "amber")}
           </svg>`).join("");
       } else {
-        cell.innerHTML = live.digits(shortValue(item.value), "amber");
+        cell.innerHTML = live.digits(shortValue(readings[0].value), "amber");
       }
       const description = readings.map(describe).join(" · ");
       cell.parentElement.querySelector("title").textContent = description;
-      cell.parentElement.setAttribute("aria-label", `${description}. ${dual ? "Swap endpoint rows" : "Change digital readings"}`);
+      cell.parentElement.setAttribute("aria-label", dual ? description : `${description}. Change digital readings`);
     }
 
     get("photo-stat-slots").innerHTML = dual ? footerReadouts.map(([x, y, w]) => `
       <path d="M ${x+3} ${y+18} h ${w-6}" stroke="#815937" stroke-width=".6" opacity=".7"/>
-      ${order.map((slot, row) =>
-        `<text class="photo-stat-index" x="${x+8}" y="${y + 13 + row*17}">${slot+1}</text>`).join("")}`).join("") : "";
+      ${[1, 2].map((slot, row) =>
+        `<text class="photo-stat-index" x="${x+8}" y="${y + 13 + row*17}">${slot}</text>`).join("")}`).join("") : "";
   }
 
   function cycleMetrics() {
+    if (dualViews.has(currentView)) return;
     metricGroup = 1 - metricGroup;
-    flipActuator("metrics", metricGroup === 0);
     renderMetrics(lastMetrics);
   }
 
@@ -492,19 +554,15 @@ const Kesselhaus = (() => {
     }
     get("photo-control-idle").setAttribute("aria-pressed", idle);
     get("photo-control-simulate").setAttribute("aria-pressed", sim);
-    get("photo-source-state").textContent = sourceLabel;
-    get("photo-gauge-state").textContent = dialCount;
-    get("photo-idle-state").textContent = idle ? "ON" : "OFF";
-    get("photo-sim-state").textContent = sim ? "ON" : "OFF";
     rotateActuator("source", [-40, 0, 40][sourceIndex]);
     rotateActuator("dials", { 3: -40, 6: 0, 12: 40 }[dialCount]);
     flipActuator("idle", idle);
     flipActuator("simulate", sim);
 
-    const detents = (x, selected) => Array.from({length:3}, (_, i) =>
-      `<circle cx="${x + 8*i}" cy="186" r="2" class="photo-detent${i === selected ? " selected" : ""}"/>`).join("");
-    get("photo-toggle-indicators").innerHTML = detents(226, sourceIndex) +
-      detents(724, [3,6,12].indexOf(dialCount));
+    setLamp("source", sourceIndex);
+    setLamp("dials", [3, 6, 12].indexOf(dialCount));
+    setLamp("idle", idle ? 0 : -1);
+    setLamp("simulate", sim ? 0 : -1);
   }
 
   return { mount, layout, sessions, renderMetrics, switchState, setStatus, setSetupOpen };

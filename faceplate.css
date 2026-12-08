@@ -61,22 +61,25 @@ html, body { padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   .photo-actuator { transition: none; }
 }
-.photo-control-labels {
+.photo-plate-title, .photo-plate-position {
   text-anchor: middle;
-  fill: #e2c7a2;
-  stroke: #1b120d;
-  stroke-width: 1.1px;
+  fill: #302113;
+  stroke: #e6ca94;
+  stroke-width: .4px;
   paint-order: stroke;
-  font: bold 15px Georgia, serif;
-  letter-spacing: 1px;
+  font: bold 13px Georgia, serif;
+  letter-spacing: .5px;
 }
-.photo-control-state { fill: #f0c484; font-size: 13px; }
-.photo-detent { fill: #4a3b2a; stroke: #1b120d; stroke-width: 1px; }
-.photo-detent.selected { fill: #f3a943; stroke: #704114; }
+.photo-plate-position { font-size: 15px; letter-spacing: .2px; }
+.photo-control-light { opacity: 0; transition: opacity 95ms ease-out; }
+.photo-control-lamp[data-lit="true"] .photo-control-light {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px #ffd04e);
+}
 .photo-stat-index { text-anchor: middle; fill: #e8b771; font: bold 10px Georgia, serif; }
 #photo-trace-legend text { fill: #e7d0ac; font: 10px Consolas, monospace; }
 .photo-control:focus-visible { outline: 2px solid #ffc079; outline-offset: -3px; }
-.photo-stat { cursor: pointer; }
+.photo-stat[role="button"] { cursor: pointer; }
 .photo-stat:focus-visible { outline: 2px solid #ffc079; outline-offset: 3px; }
 #photo-scope-mount {
   width: 100%;
