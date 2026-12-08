@@ -14,6 +14,8 @@ const Kesselhaus = (() => {
   ];
   const svgNS = "http://www.w3.org/2000/svg";
   const footerReadouts = [[1052, 881, 80, 36], [1169, 881, 80, 36], [1286, 881, 79, 36]];
+  const controlAxisY = 144;
+  const controlLampRadius = 68;
   const originalControls = [[265, 116], [435, 70], [580, 70], [758, 140], [933, 70], [1121, 87], [1280, 116]];
   const controls = [
     { id: "source", center: 150, label: "Source", title: "SOURCE", positions: ["1", "2", "1+2"] },
@@ -178,7 +180,8 @@ const Kesselhaus = (() => {
         ${controls.map(({ id, center, label }) => {
           const rotary = rotaryControls.has(id);
           const w = rotary ? 104 : 62;
-          return `<foreignObject x="${center - w/2}" y="${rotary ? 84 : 92}" width="${w}" height="${rotary ? 104 : 94}">
+          const h = rotary ? 104 : 94;
+          return `<foreignObject x="${center - w/2}" y="${controlAxisY - h/2}" width="${w}" height="${h}">
             <button xmlns="http://www.w3.org/1999/xhtml" id="photo-control-${id}" class="photo-control"
               type="button" aria-label="${label}"></button>
           </foreignObject>`;
@@ -206,21 +209,25 @@ const Kesselhaus = (() => {
   }
 
   function plateMarkup({ id, center, title, positions }) {
-    const rows = positions ? positions.map((position, i) => {
-      const cy = 61 + (i - (positions.length - 1)/2) * 21;
-      return `<text class="photo-plate-position" x="38" y="${cy+4.5}">${position}</text>
-        ${lampMarkup(80, cy, i)}`;
-    }).join("") : lampMarkup(80, 61, 0);
+    const labels = positions ?? [""];
+    const rows = labels.map((label, i) => {
+      const y = (i - (labels.length - 1)/2) * 21;
+      const x = Math.sqrt(controlLampRadius ** 2 - y ** 2);
+      return `${lampMarkup(x, y, i)}
+        <text class="photo-plate-position" x="101" y="${y+4.5}">${label}</text>`;
+    }).join("");
 
-    return `<g id="photo-plate-${id}" transform="translate(${center+55} 88)">
-      <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"
-        transform="translate(0 2)" fill="#130d09" opacity=".8"/>
-      <g clip-path="url(#photo-control-plaque)">
-        ${slice([210, 208, 228, 50], [0, 0, 117, 31])}
-        <g mask="url(#photo-plaque-lettering)">${slice([245, 218, 37, 32], [30, 6, 56, 20])}</g>
-      </g>
-      <text class="photo-plate-title" x="58.5" y="20">${title}</text>
+    return `<g id="photo-plate-${id}" transform="translate(${center} ${controlAxisY})">
       ${rows}
+      <g transform="translate(42 -58) scale(.94 .87)">
+        <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"
+          transform="translate(0 2)" fill="#130d09" opacity=".8"/>
+        <g clip-path="url(#photo-control-plaque)">
+          ${slice([210, 208, 228, 50], [0, 0, 117, 31])}
+          <g mask="url(#photo-plaque-lettering)">${slice([245, 218, 37, 32], [30, 6, 56, 20])}</g>
+        </g>
+      </g>
+      <text class="photo-plate-title" x="97" y="-40">${title}</text>
     </g>`;
   }
 
@@ -275,7 +282,7 @@ const Kesselhaus = (() => {
         <g clip-path="url(#photo-switch-shaft)">${slice([422, 96, 26, 52], [-12, -44, 26, 52])}</g>
       </g>
     `;
-    return `<g transform="translate(${center} ${rotary ? 136 : 140})">${part}</g>`;
+    return `<g transform="translate(${center} ${controlAxisY})">${part}</g>`;
   }
 
   function rotateActuator(id, angle) {
