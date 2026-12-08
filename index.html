@@ -737,6 +737,10 @@
     const cx = 160, cy = 160;
     const redStartIdx = Math.round((def.redlinePct || 0.85) * 100);
     const redStartDeg = -135 + 270 * (def.redlinePct || 0.85);
+    const hardware = def.row === "hw";
+    const labelStep = hardware || def.metric === "prefill" || scaleMax > 100 ? 20 : 10;
+    const labelRadius = hardware ? 71 : 74;
+    const labelWeight = hardware ? 700 : 600;
 
     svg += `<path d="${describeArc(cx, cy, 106.5, -135, 135)}" fill="none" stroke="rgba(32, 15, 2, 0.78)" stroke-width="1.4"/>`;
     svg += `<path d="${describeArc(cx, cy, 100.2, -135, 135)}" fill="none" stroke="rgba(32, 15, 2, 0.52)" stroke-width="1.0"/>`;
@@ -759,11 +763,13 @@
       const [x2, y2] = polar(cx, cy, rIn, deg);
       svg += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="butt"/>`;
 
-      if (i % (def.metric === "prefill" ? 20 : 10) === 0) {
+      if (i % labelStep === 0) {
         const val = (scaleMax * i) / 100;
-        const [lx, ly] = polar(cx, cy, 75.5, deg);
+        const label = def.formatTick(val);
+        const [lx, ly] = polar(cx, cy, labelRadius, deg);
         const txtCol = isRed ? "#850c04" : "#170b02";
-        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${txtCol}" font-family="'Times New Roman', serif" style="font-variant-numeric: lining-nums;" font-size="19" font-weight="400" letter-spacing="-0.6">${def.formatTick(val)}</text>`;
+        const fontSize = (hardware ? 29 : 23) - (String(label).length > 3 ? 2 : 0);
+        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${txtCol}" font-family="'Times New Roman', serif" style="font-variant-numeric: lining-nums;" font-size="${fontSize}" font-weight="${labelWeight}" letter-spacing="-0.6">${label}</text>`;
       }
     }
     return svg;
@@ -1993,11 +1999,13 @@
   }
 
   function openConfigPage() {
+    Kesselhaus.setSetupOpen(true);
     populateConfigForm();
     elConfigPage.classList.add("open");
   }
 
   function closeConfigPage() {
+    Kesselhaus.setSetupOpen(false);
     elConfigPage.classList.remove("open");
   }
 

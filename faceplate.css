@@ -52,7 +52,15 @@ html, body { padding: 0; }
   background: transparent;
 }
 .photo-control:hover { outline: 1px solid #e5bf7680; outline-offset: -2px; }
-.photo-control:active { background: #120a0638; }
+.photo-control:active { background: #120a0625; }
+.photo-actuator {
+  transform-origin: 0 0;
+  transition: transform 230ms cubic-bezier(.21,.78,.28,1);
+}
+.photo-lever { transition-duration: 155ms; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-actuator { transition: none; }
+}
 .photo-control-labels {
   text-anchor: middle;
   fill: #e2c7a2;

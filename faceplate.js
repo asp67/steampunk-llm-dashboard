@@ -6,6 +6,7 @@ const Kesselhaus = (() => {
   const manifoldY = 705;
   const sessionWell = [167, 852, 294, 94];
   const dualViews = new Set(["dual6", "all12"]);
+  const rotaryControls = new Set(["source", "dials", "setup"]);
   const meters = [
     { x: 322, y: 447, rx: 147, ry: 155, window: [233, 639, 180, 39], hub: [302, 428, 40, 40] },
     { x: 755, y: 447, rx: 146, ry: 155, window: [667, 638, 180, 41], hub: [735, 428, 40, 40] },
@@ -67,6 +68,39 @@ const Kesselhaus = (() => {
           <stop offset=".76" stop-color="#170e063a"/>
           <stop offset="1" stop-color="#1b110880"/>
         </linearGradient>
+        <linearGradient id="photo-glass-crescent" x1="18%" y1="18%" x2="55%" y2="55%">
+          <stop offset="0" stop-color="#fffef8" stop-opacity=".29"/>
+          <stop offset=".55" stop-color="#fffcf2" stop-opacity=".10"/>
+          <stop offset="1" stop-color="#fffaf0" stop-opacity=".012"/>
+        </linearGradient>
+        <linearGradient id="photo-steel-mask" x1="0" x2="1" y1="0" y2="0">
+          <stop stop-color="#000"/>
+          <stop offset=".085" stop-color="#fff"/>
+          <stop offset=".915" stop-color="#fff"/>
+          <stop offset="1" stop-color="#000"/>
+        </linearGradient>
+        <clipPath id="photo-rotary-disc"><circle r="47"/></clipPath>
+        <clipPath id="photo-switch-socket">
+          <path clip-rule="evenodd" d="M -23 0 A 23 23 0 1 0 23 0 A 23 23 0 1 0 -23 0
+            M -15 0 A 15 16 0 1 0 15 0 A 15 16 0 1 0 -15 0"/>
+        </clipPath>
+        <clipPath id="photo-switch-shaft">
+          <path d="M -7 6 Q -10 1 -8 -9 L -5 -34 Q -5 -43 2 -43
+            Q 10 -43 11 -36 L 7 -15 Q 5 -6 6 1 Q 1 8 -7 6Z"/>
+        </clipPath>
+        <radialGradient id="photo-switch-well">
+          <stop stop-color="#332720"/><stop offset="1" stop-color="#110b07"/>
+        </radialGradient>
+        <linearGradient id="photo-ledge-metal" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#352a20" stop-opacity=".24"/>
+          <stop offset=".17" stop-color="#bf9d74" stop-opacity=".46"/>
+          <stop offset=".36" stop-color="#7b624a" stop-opacity=".20"/>
+          <stop offset="1" stop-color="#100a05" stop-opacity=".82"/>
+        </linearGradient>
+        <linearGradient id="photo-ledge-shadow" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#0e0805" stop-opacity=".73"/>
+          <stop offset="1" stop-color="#0e0805" stop-opacity="0"/>
+        </linearGradient>
         <radialGradient id="glass-overlay" cx="47%" cy="37%" r="65%">
           <stop offset="60%" stop-color="#fff5db" stop-opacity="0"/>
           <stop offset="94%" stop-color="#5a4628" stop-opacity=".16"/>
@@ -113,6 +147,7 @@ const Kesselhaus = (() => {
         <g id="photo-stat-slots" aria-hidden="true" pointer-events="none"></g>
       </g>
       <g id="photo-controls">
+        <g aria-hidden="true" pointer-events="none">${controls.map(actuatorMarkup).join("")}</g>
         ${controls.map(([id,x,y,w,h,label]) =>
           `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}">
             <button xmlns="http://www.w3.org/1999/xhtml" id="photo-control-${id}" class="photo-control"
@@ -132,7 +167,13 @@ const Kesselhaus = (() => {
     svg.querySelector("#photo-scope-mount").appendChild(canvas);
     for (const def of gaugeDefs) makeGauge(def);
     for (const [id] of controls) {
-      get(`photo-control-${id}`).addEventListener("click", id === "metrics" ? cycleMetrics : bind[id]);
+      get(`photo-control-${id}`).addEventListener("click", () => {
+        if (id === "metrics") cycleMetrics();
+        else {
+          if (id === "reset") pulseReset();
+          bind[id]();
+        }
+      });
     }
     for (const item of svg.querySelectorAll(".photo-stat")) {
       item.addEventListener("click", cycleMetrics);
@@ -145,6 +186,61 @@ const Kesselhaus = (() => {
     }
   }
 
+  function actuatorMarkup([id, x, , w]) {
+    const rotary = rotaryControls.has(id);
+    const center = x + w / 2;
+    const backingWidth = id === "dials" ? 140 : rotary ? 116 : 70;
+    const repairMask = `photo-clearance-${id}`;
+    const backing = `<g transform="translate(${center-backingWidth/2} 83)">
+      <defs><mask id="${repairMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${backingWidth}" height="111">
+        <rect width="${backingWidth}" height="111" rx="1" fill="url(#photo-steel-mask)"/>
+      </mask></defs>
+      <g mask="url(#${repairMask})">${slice([991, 83, 96, 111], [0, 0, backingWidth, 111])}</g>
+    </g>`;
+
+    const part = rotary ? `
+      <circle cy="3" r="48.5" fill="#130d09" opacity=".8"/>
+      <g clip-path="url(#photo-rotary-disc)">
+        <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
+      </g>
+      <circle r="46.75" fill="none" stroke="#291d14" stroke-width="1.5"/>
+      <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".43"/>
+    ` : `
+      <ellipse cx="1" cy="3.5" rx="24" ry="23" fill="#140b06" opacity=".77"/>
+      <ellipse rx="23" ry="23" fill="url(#photo-switch-well)"/>
+      <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
+      <g class="photo-actuator photo-lever" id="photo-actuator-${id}">
+        <path d="M -6 2 L -1 -35 Q 6 -44 11 -34 L 8 4 Z" transform="translate(2 2)" fill="#160c05" opacity=".72"/>
+        <g clip-path="url(#photo-switch-shaft)">${slice([422, 96, 26, 52], [-12, -44, 26, 52])}</g>
+      </g>
+    `;
+    return `${backing}<g transform="translate(${center} ${rotary ? 136 : 140})">${part}</g>`;
+  }
+
+  function rotateActuator(id, angle) {
+    get(`photo-actuator-${id}`).style.transform = `rotate(${angle}deg)`;
+  }
+
+  function flipActuator(id, up) {
+    get(`photo-actuator-${id}`).style.transform = `scaleY(${up ? 1 : -1})`;
+  }
+
+  function pulseReset() {
+    const lever = get("photo-actuator-reset");
+    for (const animation of lever.getAnimations()) animation.cancel();
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 140 : 300;
+    lever.animate([
+      { transform: "scaleY(1)" },
+      { transform: "scaleY(-1)", offset: .36 },
+      { transform: "scaleY(-1)", offset: .64 },
+      { transform: "scaleY(1)" }
+    ], { duration, easing: "ease-in-out" });
+  }
+
+  function setSetupOpen(open) {
+    rotateActuator("setup", open ? 47 : 0);
+  }
+
   function meterMarkup(def, photo, ticks, bulb) {
     const { x, y, rx, ry, window: readout, hub } = photo;
     const id = def.id;
@@ -152,6 +248,7 @@ const Kesselhaus = (() => {
     const instrument = [x - 190, 202, 380, 507];
     const inside = [x - rx * 160 / 115.2, y - ry * 160 / 115.2, rx * 320 / 115.2, ry * 320 / 115.2];
     const [dx, dy, dw, dh] = readout;
+    const readoutInset = def.row === "hw" ? 1.5 : 3;
     const engraving = def.row === "hw" ?
       `<g>
         ${slice([x - 81, 247, 158, 9], [x - 93, 218, 186, 36])}
@@ -181,12 +278,20 @@ const Kesselhaus = (() => {
             <path d="M157.5 165 158.3 149 159.5 56 160.6 53 162.5 149 162.8 165Z" fill="url(#photo-needle-red)"/>
           </g>
           <g clip-path="url(#photo-hub-window)">${slice(hub, [144, 144, 32, 32])}</g>
+          <g class="photo-glass-reflection" aria-hidden="true" pointer-events="none">
+            <path d="M63 205 A107 107 0 0 1 205 63 Q74 74 63 205Z"
+              fill="url(#photo-glass-crescent)" style="filter:blur(1.2px)"/>
+            <ellipse cx="101" cy="101" rx="31" ry="10" transform="rotate(-45 101 101)"
+              fill="#fffef8" opacity=".13" style="filter:blur(4px)"/>
+            <path d="M255 126 A106 106 0 0 1 126 255 Q244 244 255 126Z"
+              fill="#fff4dd" opacity=".075" style="filter:blur(1.5px)"/>
+          </g>
         </g>
       </svg>
       ${rect(readout, "url(#photo-digital-glass)", 4)}
-      ${aperture([dx+4, dy+4, dw*.43, dh-8], `seg-cur-${id}`)}
+      ${aperture([dx+4, dy+readoutInset, dw*.43, dh-2*readoutInset], `seg-cur-${id}`)}
       <path d="M${dx+dw*.47} ${dy+dh-7} l14 -22" stroke="#ad7142" stroke-width="1.5" opacity=".8"/>
-      ${aperture([dx+dw*.56, dy+4, dw*.412, dh-8], `seg-max-${id}`)}
+      ${aperture([dx+dw*.56, dy+readoutInset, dw*.412, dh-2*readoutInset], `seg-max-${id}`)}
     </g>`;
   }
 
@@ -197,14 +302,14 @@ const Kesselhaus = (() => {
     const dual = dualViews.has(view);
     currentView = view;
     if (previousView !== view) metricGroup = 0;
-    const jointY = view === "dual6" ? 535 : 745;
-    const footerY = view === "3" ? lowerPanelY : view === "6" ? 1119 : jointY + lowerPanelY - manifoldY;
+    const jointY = { "3": manifoldY, "6": 1001, dual6: 532, all12: 738 }[view];
+    const footerY = jointY + lowerPanelY - manifoldY;
     const height = footerY + originalHeight - lowerPanelY;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.dataset.view = view;
     svg.closest(".chassis-outer").style.setProperty("--photo-aspect", width / height);
     if (previousView !== view) {
-      get("photo-metal").innerHTML = cabinetMarkup(view, jointY, footerY);
+      get("photo-metal").innerHTML = cabinetMarkup(view, jointY);
       get("photo-footer").setAttribute("transform", `translate(0 ${footerY-lowerPanelY})`);
     }
     for (let i=0; i<live.gaugeDefs.length; i++) {
@@ -219,7 +324,7 @@ const Kesselhaus = (() => {
       const column = i % 3;
       const bank = def.sys === "ep1" ? 0 : 1;
       const x = dual ? (bank === 0 ? 176 : 867) + 212 * column : photo.x;
-      const top = dual ? (hardware ? 498 : 238) : (hardware ? 831 : 208);
+      const top = dual ? (hardware ? 498 : 238) : (hardware ? 719 : 208);
       const scale = dual ? (hardware ? .40 : .50) : (hardware ? .54 : 1);
       const imageBody = instrument.querySelector(".photo-shell");
       imageBody.style.display = dual || hardware ? "" : "none";
@@ -252,62 +357,61 @@ const Kesselhaus = (() => {
       const visible = dual || target === key;
       rack.style.display = visible ? "" : "none";
       rack.setAttribute("aria-hidden", String(!visible));
-      rack.setAttribute("transform", dual ? `translate(${167 + 149*i} 862) scale(.48)` : "translate(167 851)");
+      rack.setAttribute("transform", dual ? `translate(${167 + 149*i} 869) scale(.49)` : "translate(167 856)");
     }
     const metricSwitch = get("photo-control-metrics");
     metricSwitch.setAttribute("aria-label", dual ? "Swap endpoint rows" : "Change digital readings");
+    flipActuator("metrics", metricGroup === 0);
     renderMetrics(lastMetrics);
   }
 
-  function cabinetMarkup(view, jointY, footerY) {
-    if (view === "3") return `<use href="#kesselhaus-photo"/>`;
-
-    if (view === "6") {
-      // Insert this row *after* the unbroken three-gauge manifold and its bend.
-      const extensionHeight = footerY - lowerPanelY;
-      return [
-        slice([0, 0, width, lowerPanelY]),
-        rect([64, lowerPanelY, 1398, extensionHeight], "url(#photo-iron-tile)"),
-        slice([0, 426, 64, 250], [0, lowerPanelY, 64, extensionHeight]),
-        slice([1462, 426, 74, 250], [1462, lowerPanelY, 74, extensionHeight]),
-        slice([0, lowerPanelY, width, originalHeight-lowerPanelY], [0, footerY, width, originalHeight-lowerPanelY])
-      ].join("");
+  function cabinetMarkup(view, jointY) {
+    const shelfTop = 205;
+    if (view === "3") {
+      return `<use href="#kesselhaus-photo"/>${gaugeShelf(shelfTop, jointY)}`;
     }
 
-    const top = 206;
+    const dual = dualViews.has(view);
+    const top = dual ? 206 : manifoldY;
     const fieldHeight = jointY - top;
-    const railHeight = manifoldY - top;
+    const railSource = dual ? [206, manifoldY - 206] : [666, manifoldY - 666];
     const railX = 1394;
-    // The full pipe stays in the uninterrupted right-hand rail and the lower slice.
     return [
       slice([0, 0, width, top]),
       rect([64, top, railX - 64, fieldHeight], "url(#photo-iron-tile)"),
-      slice([0, top, 64, railHeight], [0, top, 64, fieldHeight]),
-      slice([railX, top, width - railX, railHeight], [railX, top, width - railX, fieldHeight]),
+      slice([0, railSource[0], 64, railSource[1]], [0, top, 64, fieldHeight]),
+      slice([railX, railSource[0], 68, railSource[1]], [railX, top, 68, fieldHeight]),
+      slice([1462, railSource[0], 74, railSource[1]], [1462, top, 74, fieldHeight]),
       slice([0, manifoldY, width, originalHeight-manifoldY], [0, jointY, width, originalHeight-manifoldY]),
-      ...meters.map(({ x }) => manifoldFlange(x, jointY))
+      gaugeShelf(shelfTop, jointY)
     ].join("");
   }
 
-  function manifoldFlange(x, y) {
-    // The original collars plug into a visible flange where they meet the extended plate.
-    const cap = `photo-flange-${x}`;
-    const profile = "M 3 19 3 8 11 2 61 2 69 8 69 19 61 24 11 24 Z";
-    return `<g transform="translate(${x-36} ${y-16})">
-      <defs><clipPath id="${cap}"><path d="${profile}"/></clipPath></defs>
-      <path d="${profile}" transform="translate(2 3)" fill="#0f0906" opacity=".8"/>
-      <g clip-path="url(#${cap})">${slice([x-36, 686, 72, 25], [0, 0, 72, 25])}</g>
-      <path d="M 4 8 11 2 61 2 68 8" fill="none" stroke="#ba9366" stroke-width="1.25" opacity=".8"/>
-      <path d="M 3 19 11 24 61 24 69 19" fill="none" stroke="#3b2415" stroke-width="1.3"/>
+  function gaugeShelf(top, edge) {
+    // Layer the front lip over the photographed manifold so its risers emerge underneath.
+    const left = 73;
+    const right = 1390;
+    const front = `M${left} ${edge-2} H${right} L${right-13} ${edge+15} H${left+15} Z`;
+    return `<g class="photo-gauge-shelf">
+      <path d="M${left-2} ${top+13} V${edge+5} L${left+15} ${edge+19} H${right-10}
+        L${right+5} ${edge+9} V${top+13}" fill="none" stroke="#100a05" stroke-width="9" opacity=".56"/>
+      <path d="M${left} ${edge-2} V${top+13} Q${left} ${top+5} ${left+8} ${top+5}
+        H${right-8} Q${right} ${top+5} ${right} ${top+13} V${edge-2}"
+        fill="none" stroke="#9c8060" stroke-width="2" opacity=".45"/>
+      <path d="M${left+15} ${edge+13} H${right-13} L${right+3} ${edge+29} H${left+3} Z"
+        fill="url(#photo-ledge-shadow)"/>
+      <path d="${front}" fill="url(#photo-iron-tile)" stroke="#21150b" stroke-width="1.5"/>
+      <path d="${front}" fill="url(#photo-ledge-metal)"/>
+      <path d="M${left+10} ${edge+1} H${right-10}" fill="none" stroke="#b19268" opacity=".45"/>
     </g>`;
   }
 
   function sessionBacking(dual) {
     return `${slice([457, 632, 162, 78], sessionWell)}
       ${rect(sessionWell, "url(#photo-recess-shadow)", 3)}
-      ${dual ? `<path d="M313 856 v88" stroke="#271e17" stroke-width="2"/>
-        <text class="photo-session-label" id="photo-sessions-label-ep1" x="237" y="937"></text>
-        <text class="photo-session-label" id="photo-sessions-label-ep2" x="387" y="937"></text>` : ""}`;
+      ${dual ? `<path d="M313 867 v58" stroke="#271e17" stroke-width="2"/>
+        <text class="photo-session-label" id="photo-sessions-label-ep1" x="239" y="924"></text>
+        <text class="photo-session-label" id="photo-sessions-label-ep2" x="388" y="924"></text>` : ""}`;
   }
 
   function sessions(key, allowed, running) {
@@ -320,7 +424,7 @@ const Kesselhaus = (() => {
     rack.innerHTML = `<title>${running} active / ${allowed} configured sessions</title>` +
       Array.from({length:16}, (_, index) => {
         const x = 17 + 37.05 * (index % 8);
-        const y = index < 8 ? 24 : 74;
+        const y = index < 8 ? 23 : 68;
         const installed = index < allowed;
         const on = index < running;
         return `<g class="photo-session-slot" data-slot="${index + 1}" transform="translate(${x} ${y})">
@@ -366,6 +470,7 @@ const Kesselhaus = (() => {
 
   function cycleMetrics() {
     metricGroup = 1 - metricGroup;
+    flipActuator("metrics", metricGroup === 0);
     renderMetrics(lastMetrics);
   }
 
@@ -391,6 +496,10 @@ const Kesselhaus = (() => {
     get("photo-gauge-state").textContent = dialCount;
     get("photo-idle-state").textContent = idle ? "ON" : "OFF";
     get("photo-sim-state").textContent = sim ? "ON" : "OFF";
+    rotateActuator("source", [-40, 0, 40][sourceIndex]);
+    rotateActuator("dials", { 3: -40, 6: 0, 12: 40 }[dialCount]);
+    flipActuator("idle", idle);
+    flipActuator("simulate", sim);
 
     const detents = (x, selected) => Array.from({length:3}, (_, i) =>
       `<circle cx="${x + 8*i}" cy="186" r="2" class="photo-detent${i === selected ? " selected" : ""}"/>`).join("");
@@ -398,6 +507,6 @@ const Kesselhaus = (() => {
       detents(724, [3,6,12].indexOf(dialCount));
   }
 
-  return { mount, layout, sessions, renderMetrics, switchState, setStatus };
+  return { mount, layout, sessions, renderMetrics, switchState, setStatus, setSetupOpen };
 })();
 
