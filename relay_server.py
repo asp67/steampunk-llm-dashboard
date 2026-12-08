@@ -34,7 +34,7 @@ def default_config():
         "endpoints": [
             {
                 "enabled": False,
-                "tag": "SLOT1",
+                "tag": "SYS1",
                 "name": "Endpoint 1 (Not Configured)",
                 "hwProfile": "rtx",
                 "connMode": "agent",
@@ -45,7 +45,7 @@ def default_config():
             },
             {
                 "enabled": False,
-                "tag": "SLOT2",
+                "tag": "SYS2",
                 "name": "Endpoint 2 (Not Configured)",
                 "hwProfile": "gb10",
                 "connMode": "agent",
@@ -61,8 +61,11 @@ def default_config():
 def sanitize_endpoint(ep, idx):
     if not isinstance(ep, dict):
         ep = {}
-    fallback_tag = f"SLOT{idx + 1}"
-    raw_tag = str(ep.get("tag", "") or fallback_tag).strip().upper()[:6]
+    fallback_tag = f"SYS{idx + 1}"
+    raw_tag = str(ep.get("tag", "") or "").strip().upper()
+    if raw_tag in ("SLOT1", "SLOT2"):
+        raw_tag = f"SYS{raw_tag[-1]}"
+    raw_tag = (raw_tag or fallback_tag)[:4]
     hw_prof = str(ep.get("hwProfile", "auto") or "auto").strip().lower()
     if hw_prof not in ("auto", "rtx", "gb10"):
         hw_prof = "auto"
@@ -70,7 +73,7 @@ def sanitize_endpoint(ep, idx):
     if conn_mode not in ("agent", "direct"):
         conn_mode = "agent"
     try:
-        max_sess = max(0, min(16, int(ep.get("maxSessions", 0) or 0)))
+        max_sess = max(0, min(18, int(ep.get("maxSessions", 0) or 0)))
     except Exception:
         max_sess = 0
 

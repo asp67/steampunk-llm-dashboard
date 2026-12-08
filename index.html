@@ -472,8 +472,8 @@
           </div>
           <div class="cfg-row-2">
             <label class="cfg-field">
-              <span>Knob Tag (≤5)</span>
-              <input type="text" id="ep0-tag" maxlength="5" placeholder="NODE1" spellcheck="false">
+              <span>Knob Tag (≤4)</span>
+              <input type="text" id="ep0-tag" maxlength="4" placeholder="SYS1" spellcheck="false">
             </label>
             <label class="cfg-field">
               <span>Display Title</span>
@@ -510,7 +510,7 @@
           <div class="cfg-row-2">
             <label class="cfg-field">
               <span>Max Sessions</span>
-              <input type="number" id="ep0-sessions" min="0" max="16" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 16 lamp slots)">
+              <input type="number" id="ep0-sessions" min="0" max="18" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 18 lamp slots)">
             </label>
             <label class="cfg-field">
               <span>Cluster Peer Agents (Opt. Multi-Node GB10)</span>
@@ -534,8 +534,8 @@
           </div>
           <div class="cfg-row-2">
             <label class="cfg-field">
-              <span>Knob Tag (≤5)</span>
-              <input type="text" id="ep1-tag" maxlength="5" placeholder="NODE2" spellcheck="false">
+              <span>Knob Tag (≤4)</span>
+              <input type="text" id="ep1-tag" maxlength="4" placeholder="SYS2" spellcheck="false">
             </label>
             <label class="cfg-field">
               <span>Display Title</span>
@@ -572,7 +572,7 @@
           <div class="cfg-row-2">
             <label class="cfg-field">
               <span>Max Sessions</span>
-              <input type="number" id="ep1-sessions" min="0" max="16" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 16 lamp slots)">
+              <input type="number" id="ep1-sessions" min="0" max="18" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 18 lamp slots)">
             </label>
             <label class="cfg-field">
               <span>Cluster Peer Agents (Opt. Multi-Node GB10)</span>
@@ -1010,7 +1010,7 @@
       endpoints: [
         {
           enabled: false,
-          tag: "SLOT1",
+          tag: "SYS1",
           name: "Endpoint 1 (Unconfigured)",
           hwProfile: "auto",
           connMode: "agent",
@@ -1021,7 +1021,7 @@
         },
         {
           enabled: false,
-          tag: "SLOT2",
+          tag: "SYS2",
           name: "Endpoint 2 (Unconfigured)",
           hwProfile: "auto",
           connMode: "agent",
@@ -1042,13 +1042,15 @@
   }
 
   function sanitizeEndpointConfig(ep, idx) {
-    const fbTag = `SLOT${idx + 1}`;
-    const tag = String((ep && ep.tag) || fbTag).trim().toUpperCase().slice(0, 5) || fbTag;
+    const fbTag = `SYS${idx + 1}`;
+    const rawTag = String((ep && ep.tag) || "").trim().toUpperCase();
+    const migratedTag = /^SLOT([12])$/.test(rawTag) ? `SYS${rawTag.slice(-1)}` : rawTag;
+    const tag = (migratedTag || fbTag).slice(0, 4);
     let hwProfile = String((ep && ep.hwProfile) || "auto").toLowerCase();
     if (!["auto", "rtx", "gb10"].includes(hwProfile)) hwProfile = "auto";
     let connMode = String((ep && ep.connMode) || "agent").toLowerCase();
     if (!["agent", "direct"].includes(connMode)) connMode = "agent";
-    const maxSessions = Math.max(0, Math.min(16, parseInt((ep && ep.maxSessions) || 0, 10) || 0));
+    const maxSessions = Math.max(0, Math.min(18, parseInt((ep && ep.maxSessions) || 0, 10) || 0));
     return {
       enabled: Boolean(ep && ep.enabled),
       tag,
@@ -1119,8 +1121,8 @@
   const elSetupBanner = document.getElementById("setup-banner");
   const elConfigPage = document.getElementById("config-page");
 
-  // --- 2x8 (16 MAX) GAUGE-STYLE GREEN FILAMENT SESSION LAMPS & METAL BLANKING DISKS ---
-  const SESSION_GRID_TOTAL = 16;
+  // --- 18 MAX (2x9 SINGLE / 2x 3x6 DUAL) GAUGE-STYLE GREEN FILAMENT SESSION LAMPS & METAL BLANKING DISKS ---
+  const SESSION_GRID_TOTAL = 18;
 
   function renderSessionLamps(slotState) {
     const cfgEp = appConfig.endpoints[slotState.idx];
@@ -1139,7 +1141,7 @@
     const ep = appConfig.endpoints[slotIdx];
     const st = slotStates[slotIdx];
     const prefix = st.key;
-    const tag = (ep && ep.tag) ? ep.tag : `SLOT${slotIdx + 1}`;
+    const tag = (ep && ep.tag) ? ep.tag : `SYS${slotIdx + 1}`;
     const effProfile = (ep && ep.hwProfile !== "auto") ? ep.hwProfile : (st.detectedProfile || "rtx");
     const isGb10 = effProfile === "gb10";
 
@@ -2026,8 +2028,8 @@
         if (!document.getElementById(`ep${idx}-name`).value.trim()) {
           document.getElementById(`ep${idx}-name`).value = ag.gpuName;
         }
-        if (/^SLOT[12]$/.test(document.getElementById(`ep${idx}-tag`).value.trim().toUpperCase())) {
-          document.getElementById(`ep${idx}-tag`).value = ag.arch.toUpperCase();
+        if (/^(?:SLOT|SYS)[12]$/.test(document.getElementById(`ep${idx}-tag`).value.trim().toUpperCase())) {
+          document.getElementById(`ep${idx}-tag`).value = ag.arch.toUpperCase().slice(0, 4);
         }
       }
       if (inf && inf.reachable) {
