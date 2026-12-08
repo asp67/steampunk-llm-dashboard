@@ -5,7 +5,7 @@ A vintage steampunk single-page telemetry console for monitoring up to **two liv
 ## Highlights
 
 - **Up to 2 Configurable Inference Endpoints**: Strictly bounded to 2 connection slots so the 3-, 6-, Dual-6, and 12-gauge single-square-page layout stays crisp without scrollbars.
-- **Concurrent Session Lamp Racks**: Each endpoint's copper-conduit plaque features a row of brass-bezel green glass indicator lamps — **1 lamp per allowed concurrent session**, lighting emerald green for **every session currently running**.
+- **Concurrent Session Lamp Modules**: Each endpoint's `TK/S` instrument card features a dedicated 2-row brass-bezel green glass indicator lamp block right above the bottom digital readout — **1 lamp per allowed concurrent session**, lighting emerald green for **every session currently running**.
 - **Zero Hardcoded Configuration**: Configure endpoints directly from the built-in **SETUP** page (`config.json` on backend + `localStorage` in browser; template in `config.example.json`).
 - **Deploy-Only Cross-Platform Agent (`deploy/retro_telemetry_agent.zip`)**:
   - **OS Support**: Windows & Linux (Python 3.8+ standard library only — zero `pip` installs).

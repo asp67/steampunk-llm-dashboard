@@ -477,15 +477,6 @@
     border-bottom: 1.5px solid #090604;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.92);
   }
-  .pipe-stub {
-    width: 10px;
-    height: 7px;
-    flex-shrink: 0;
-    background: linear-gradient(180deg, #8c5838 0%, #59331c 38%, #211209 78%, #472714 100%);
-    border-top: 1px solid rgba(225, 175, 135, 0.28);
-    border-bottom: 1.5px solid #090604;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.92);
-  }
   .bay-divider .bay-plaque {
     position: relative;
     font-family: "Courier New", Consolas, monospace;
@@ -497,7 +488,7 @@
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
-    max-width: 645px;
+    max-width: 820px;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 2px 15px;
@@ -517,52 +508,92 @@
     z-index: 3;
   }
 
-  /* Row of Vintage Brass-Bezel Green Session Indicator Lamps (1 lamp per allowed session) */
+  /* 2-Row Vintage Brass-Bezel Green Session Indicator Module (inside TK/S cards above digital readout) */
   .session-lamp-rack {
     position: relative;
     z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 9px 2px 8px;
-    border-radius: 3px;
+    width: 100%;
+    max-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 3px 8px 4px;
+    border-radius: 4px;
     background:
-      radial-gradient(circle at 12% 20%, rgba(145, 72, 18, 0.35) 0%, transparent 45%),
-      linear-gradient(180deg, #2b2722 0%, #151412 100%);
-    border: 1px solid #6b522c;
+      radial-gradient(circle at 14% 20%, rgba(152, 78, 20, 0.36) 0%, transparent 45%),
+      radial-gradient(circle at 86% 82%, rgba(145, 72, 18, 0.34) 0%, transparent 42%),
+      linear-gradient(180deg, #434950 0%, #272b31 35%, #171a1e 100%);
+    border: 1.5px solid #0d0f12;
     box-shadow:
-      0 3px 8px rgba(0, 0, 0, 0.94),
-      inset 0 1px 0 rgba(255, 224, 165, 0.22),
-      inset 0 0 8px rgba(0, 0, 0, 0.88);
-    flex-shrink: 0;
+      0 4px 10px rgba(0, 0, 0, 0.92),
+      inset 0 1px 0 rgba(220, 225, 232, 0.20),
+      inset 0 0 6px rgba(0, 0, 0, 0.85);
+  }
+  .sess-rack-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 1px;
   }
   .sess-rack-lbl {
     font-family: "Courier New", Consolas, monospace;
-    font-size: 8.5px;
+    font-size: 7.4px;
     font-weight: 800;
-    letter-spacing: 0.7px;
-    color: #cbb99a;
+    letter-spacing: 0.75px;
+    color: #c7b79a;
     text-transform: uppercase;
     text-shadow: 0 1px 1px #000;
     line-height: 1;
   }
+  .sess-rack-cnt {
+    font-family: "Courier New", Consolas, monospace;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #9aa3ad;
+    line-height: 1;
+  }
+  .sess-rack-cnt.active {
+    color: #63ff98;
+    text-shadow: 0 0 6px rgba(48, 245, 115, 0.65);
+  }
   .sess-lamps-row {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    align-content: center;
+    justify-content: flex-start;
+    gap: 3.5px 4.5px;
+    min-height: 25px;
+    padding: 2.5px 5px;
+    border-radius: 2.5px;
+    background: linear-gradient(180deg, #060907 0%, #0d130f 50%, #050706 100%);
+    border: 1px solid #262b27;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.96),
+      0 1px 0 rgba(205, 185, 150, 0.12);
   }
   .sess-lamp {
     position: relative;
-    width: 11px;
-    height: 11px;
+    width: 10.5px;
+    height: 10.5px;
     border-radius: 50%;
-    border: 1.5px solid #7d5b28;
-    background: radial-gradient(circle at 36% 32%, #1d4d2c 0%, #0a2112 58%, #040d07 100%);
+    border: 1.4px solid #7d5b28;
+    background: radial-gradient(circle at 36% 32%, #1e4f2d 0%, #0a2112 58%, #040d07 100%);
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.95),
-      inset 0 1px 1.5px rgba(205, 255, 220, 0.25);
+      inset 0 1px 1.2px rgba(205, 255, 220, 0.24);
     transition: background 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     flex-shrink: 0;
+  }
+  .sess-lamps-row.dense {
+    gap: 3px 3px;
+    padding: 2.5px 3.5px;
+  }
+  .sess-lamps-row.dense .sess-lamp {
+    width: 9.2px;
+    height: 9.2px;
   }
   .sess-lamp.active {
     border-color: #c2f0ad;
@@ -574,7 +605,7 @@
   }
   .sess-overflow-tag {
     font-family: "Courier New", Consolas, monospace;
-    font-size: 8px;
+    font-size: 7.5px;
     font-weight: 800;
     color: #9be8b0;
     margin-left: 1px;
@@ -1036,7 +1067,25 @@
   }
 
   /* --- Per-Mode Pod Scaling Inside the Square-Page Board --- */
-  /* 3 DIALS Mode: Hero-sized 304px instruments centered on the square board */
+  /* Vertical Modes (3, 6, Dual-6): Keep digital blocks anchored to card bottom & 2-row session rack above TK/S digital block */
+  body[data-view="3"] .readout-frame,
+  body[data-view="6"] .readout-frame,
+  body[data-view="dual6"] .readout-frame {
+    margin-top: auto;
+  }
+  body[data-view="6"] .dial-stage {
+    max-width: 226px;
+  }
+  body[data-view="dual6"] .dial-stage {
+    max-width: 210px;
+  }
+  body[data-view="6"] .pod-tks .session-lamp-rack,
+  body[data-view="dual6"] .pod-tks .session-lamp-rack {
+    margin-top: -3px;
+    margin-bottom: 4px;
+  }
+
+  /* 3 DIALS Mode: Hero-sized 296px instruments centered on the square board */
   body[data-view="3"] .instrument-pod {
     padding: 12px 10px 14px;
   }
@@ -1049,12 +1098,17 @@
     font-size: 16px;
   }
   body[data-view="3"] .dial-stage {
-    max-width: 304px;
+    max-width: 296px;
     margin: -6px 0;
+  }
+  body[data-view="3"] .pod-tks .session-lamp-rack {
+    max-width: 216px;
+    margin-top: -2px;
+    margin-bottom: 5px;
+    padding: 4px 10px 5px;
   }
   body[data-view="3"] .readout-frame {
     max-width: 216px;
-    margin-top: -3px;
     padding: 5px 17px 6px;
   }
   body[data-view="3"] .readout-label {
@@ -1078,6 +1132,48 @@
     row-gap: 8px;
     padding: 4px 8px 4px 5px;
     border-radius: 6px;
+  }
+  /* TK/S Cards in ALL 12 Mode: Nameplate at Top, 2-Row Session Lights in Middle, Digital Block at Card Bottom */
+  body[data-view="all12"] .instrument-pod.pod-tks {
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    align-items: stretch;
+    row-gap: 3px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .dial-stage {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .nameplate {
+    grid-column: 2;
+    grid-row: 1;
+    height: 22px;
+    align-self: start;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .session-lamp-rack {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: none;
+    width: 100%;
+    padding: 2.5px 6px 3.5px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .readout-frame {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    padding: 3px 11px 4px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .readout-window {
+    row-gap: 4px;
+    padding: 3px 6px 3.5px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .seven-seg-box {
+    height: 18.5px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .seven-seg-box svg {
+    height: 18px;
   }
   body[data-view="all12"] .dial-stage {
     grid-column: 1;
@@ -2269,11 +2365,6 @@
     divEp1.innerHTML = `
       <div class="pipe-run"></div>
       <span class="bay-plaque" id="ep1-bay-title">ENDPOINT SLOT 1 · NOT CONFIGURED</span>
-      <div class="pipe-stub"></div>
-      <div class="session-lamp-rack" id="sess-rack-ep1" title="Concurrent Sessions: 0 / 1 Allowed">
-        <span class="sess-rack-lbl">SESSIONS</span>
-        <div class="sess-lamps-row" id="sess-lamps-ep1"></div>
-      </div>
       <div class="pipe-run"></div>
     `;
     bayEl.appendChild(divEp1);
@@ -2283,11 +2374,6 @@
     divEp2.innerHTML = `
       <div class="pipe-run"></div>
       <span class="bay-plaque" id="ep2-bay-title">ENDPOINT SLOT 2 · NOT CONFIGURED</span>
-      <div class="pipe-stub"></div>
-      <div class="session-lamp-rack" id="sess-rack-ep2" title="Concurrent Sessions: 0 / 1 Allowed">
-        <span class="sess-rack-lbl">SESSIONS</span>
-        <div class="sess-lamps-row" id="sess-lamps-ep2"></div>
-      </div>
       <div class="pipe-run"></div>
     `;
     bayEl.appendChild(divEp2);
@@ -2296,7 +2382,7 @@
     for (const def of GAUGE_DEFS) {
       idx++;
       const pod = document.createElement("div");
-      pod.className = `instrument-pod pod-${def.sys} pod-${def.row}`;
+      pod.className = `instrument-pod pod-${def.sys} pod-${def.row} pod-${def.metric}`;
       pod.style.order = String(def.order);
 
       if (steelTexUrl) {
@@ -2384,6 +2470,15 @@
             </g>
           </svg>
         </div>
+
+        ${def.metric === "tks" ? `
+        <div class="session-lamp-rack" id="sess-rack-${def.sys}" title="Concurrent Sessions: 0 Running / 1 Allowed">
+          <div class="sess-rack-hdr">
+            <span class="sess-rack-lbl">SESSIONS</span>
+            <span class="sess-rack-cnt" id="sess-cnt-${def.sys}">0/1</span>
+          </div>
+          <div class="sess-lamps-row" id="sess-lamps-${def.sys}"></div>
+        </div>` : ""}
 
         <div class="readout-frame">
           <span class="rivet left" style="--r:${36 + idx * 15}deg"></span>
@@ -2743,17 +2838,19 @@
   const elSetupBanner = document.getElementById("setup-banner");
   const elConfigPage = document.getElementById("config-page");
 
-  // --- GREEN CONCURRENT-SESSION INDICATOR LAMPS ---
+  // --- GREEN CONCURRENT-SESSION INDICATOR LAMPS (2-ROW RACK IN TK/S CARD) ---
   function renderSessionLamps(slotState) {
     const cfgEp = appConfig.endpoints[slotState.idx];
     const allowed = Math.max(1, Math.min(32, (cfgEp && cfgEp.maxSessions > 0) ? cfgEp.maxSessions : (slotState.allowedSessions || 1)));
     const running = Math.max(0, Math.min(allowed, Math.round(slotState.runningSessions || 0)));
     const rackEl = document.getElementById(`sess-rack-${slotState.key}`);
     const rowEl = document.getElementById(`sess-lamps-${slotState.key}`);
+    const cntEl = document.getElementById(`sess-cnt-${slotState.key}`);
     if (!rowEl || !rackEl) return;
 
-    const maxVisibleBulbs = 12;
+    const maxVisibleBulbs = 16; // 2 rows × up to 8 bulbs
     const bulbCount = Math.min(allowed, maxVisibleBulbs);
+    rowEl.classList.toggle("dense", allowed > 12);
 
     if (slotState.renderedLampCount !== allowed) {
       slotState.renderedLampCount = allowed;
@@ -2774,6 +2871,10 @@
     lamps.forEach((lamp, i) => {
       lamp.classList.toggle("active", i < (running > 0 ? Math.max(1, litCount) : 0));
     });
+    if (cntEl) {
+      cntEl.textContent = `${running}/${allowed}`;
+      cntEl.classList.toggle("active", running > 0);
+    }
     rackEl.title = `Concurrent Sessions: ${running} Running / ${allowed} Allowed`;
   }
 
@@ -3500,8 +3601,9 @@
     document.getElementById("ep2-bay-title").textContent = s1.plaqueText;
 
     if (isDual) {
-      const n0 = (e0.enabled || simMode) ? (e0.name || e0.tag) : "SLOT 1";
-      const n1 = (e1.enabled || simMode) ? (e1.name || e1.tag) : "SLOT 2";
+      const cleanTitle = (ep, fb) => (!ep.name || ep.name.includes("Unconfigured") || ep.name.includes("Not Configured")) ? fb : ep.name;
+      const n0 = e0.enabled ? cleanTitle(e0, e0.tag) : (simMode ? "SIM RTX" : "SLOT 1");
+      const n1 = e1.enabled ? cleanTitle(e1, e1.tag) : (simMode ? "SIM GB10" : "SLOT 2");
       elServerTitle.textContent = `DUAL TELEMETRY · ${e0.tag} + ${e1.tag}`;
       elModelSub.innerHTML = `${e0.tag}: <strong>${s0.model}</strong> (${n0})<br>${e1.tag}: <strong>${s1.model}</strong> (${n1}) · <strong>1.0 HZ</strong>`;
 
@@ -3552,12 +3654,12 @@
     applySlotGaugeLabels(0);
     applySlotGaugeLabels(1);
 
-    const s1Allowed = appConfig.endpoints[0].maxSessions > 0 ? appConfig.endpoints[0].maxSessions : 2;
-    const s2Allowed = appConfig.endpoints[1].maxSessions > 0 ? appConfig.endpoints[1].maxSessions : 4;
+    const s1Allowed = appConfig.endpoints[0].maxSessions > 0 ? appConfig.endpoints[0].maxSessions : 4;
+    const s2Allowed = appConfig.endpoints[1].maxSessions > 0 ? appConfig.endpoints[1].maxSessions : 10;
     slotStates[0].allowedSessions = s1Allowed;
-    slotStates[0].runningSessions = isBurst ? Math.min(s1Allowed, 1 + (p >= 6 && p <= 11 ? 1 : 0)) : 0;
+    slotStates[0].runningSessions = isBurst ? Math.min(s1Allowed, 1 + (p % 2) + (p >= 6 && p <= 11 ? 1 : 0)) : 0;
     slotStates[1].allowedSessions = s2Allowed;
-    slotStates[1].runningSessions = isBurst ? Math.min(s2Allowed, 1 + (p % 3) + (p >= 7 && p <= 12 ? 1 : 0)) : 0;
+    slotStates[1].runningSessions = isBurst ? Math.min(s2Allowed, 2 + (p % 4) + (p >= 7 && p <= 12 ? 2 : 0)) : 0;
     renderSessionLamps(slotStates[0]);
     renderSessionLamps(slotStates[1]);
 
