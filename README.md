@@ -4,11 +4,13 @@ A vintage steampunk single-page telemetry console for monitoring up to **two liv
 
 ## Highlights
 
-- **Up to 2 Configurable Inference Endpoints**: Strictly bounded to 2 connection slots so the 3-, 6-, Dual-6, and 12-gauge single-square-page layout stays crisp without scrollbars.
-- **2×8 (16-Slot) Gauge-Style Session Lamp Matrix**: Below the `TK/S` gauge and digital readout block sits a small riveted `"SESSIONS"` brass caption plaque and a **2×8 (16-max) panel-mounted matrix** directly on the weathered steel background — configured/allowed sessions install miniature gauge-style emerald-green glass filament lamps (lighting one green filament bulb per active session), while unconfigured slots are sealed with stamped-metal blanking disks.
+- **Up to 2 configurable inference endpoints**. Three large LLM dials show TK/S, KV USE, and PREFILL. The 6- and 12-dial views add three smaller hardware dials per endpoint. In Dual-6 and 12-dial modes, the two instrument banks sit side by side where space permits.
+- **Lower telemetry strip**. Each visible endpoint has a 2×8 session matrix with one green lamp per active session and metal blanking plugs for unconfigured slots. The strip also holds the live trace and digital hardware readings.
+- **Orange warning lamps**. Each dial lights its inset orange lamp when the current reading reaches the red zone.
 - **Zero Hardcoded Configuration**: Configure endpoints directly from the built-in **SETUP** page (`config.json` on backend + `localStorage` in browser; template in `config.example.json`).
 - **Deploy-Only Cross-Platform Agent (`deploy/retro_telemetry_agent.zip`)**:
   - **OS Support**: Windows & Linux (Python 3.8+ standard library only — zero `pip` installs).
+  - **CPU temperature** uses a CPU-specific sensor exposed by Linux or reported by the endpoint. If unavailable, the temperature dial displays the GPU or GB10 node reading under its own label.
   - **Phase 1 Hardware Support**:
     - **NVIDIA RTX** (discrete VRAM, GPU utilization, temperature, power/limit, PCIe Gen/Width, live `NVML` RX+TX `PCIe GB/s`).
     - **NVIDIA GB10 / DGX Spark** (unified Grace-Blackwell memory fallback, thermal zone fallback, ConnectX-7 InfiniBand/RoCEv2 `RDMA GB/s`, optional sibling cluster peer aggregation).

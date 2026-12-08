@@ -21,6 +21,7 @@ import http.server
 import ipaddress
 import json
 import os
+from pathlib import Path
 import platform
 import socket
 import subprocess
@@ -139,6 +140,39 @@ def read_linux_thermal_temp():
     return best
 
 
+def read_cpu_temperature():
+    """Return the hottest CPU sensor on Linux, or None without a CPU sensor."""
+    if not IS_LINUX:
+        return None
+
+    paths = []
+    for device in Path("/sys/class/hwmon").glob("hwmon*"):
+        try:
+            name = (device / "name").read_text(encoding="ascii").strip()
+        except OSError:
+            continue
+        if name in {"coretemp", "k10temp", "zenpower"}:
+            paths.extend(device.glob("temp*_input"))
+
+    for zone in Path("/sys/class/thermal").glob("thermal_zone*"):
+        try:
+            name = (zone / "type").read_text(encoding="ascii").strip()
+        except OSError:
+            continue
+        if name.startswith(("x86_pkg_temp", "cpu-thermal", "cpu_thermal")):
+            paths.append(zone / "temp")
+
+    temperatures = []
+    for path in paths:
+        try:
+            value = int(path.read_text(encoding="ascii")) / 1000
+        except (OSError, ValueError):
+            continue
+        if 0 < value <= 125:
+            temperatures.append(value)
+    return round(max(temperatures), 1) if temperatures else None
+
+
 def read_roce_bytes():
     """Sum InfiniBand / ConnectX-7 RoCEv2 hardware port_rcv_data + port_xmit_data (4-byte words)."""
     if not IS_LINUX:
@@ -248,6 +282,7 @@ STATE = {
     "roce_gb_s": 0.0,
     "net_gbps": 0.0,
     "cpu_pct": 0.0,
+    "cpu_temp_c": None,
     "ram_used_bytes": 0,
     "ram_total_bytes": 0,
 }
@@ -272,6 +307,7 @@ def host_and_fabric_loop():
         prev_busy, prev_tot = cur_busy, cur_tot
 
         ram_used, ram_total = read_host_memory()
+        cpu_temp = read_cpu_temperature()
 
         cur_roce, has_roce = read_roce_bytes()
         cur_net = read_netdev_bytes()
@@ -286,6 +322,7 @@ def host_and_fabric_loop():
 
         with STATE_LOCK:
             STATE["cpu_pct"] = round(min(100.0, max(0.0, cpu_pct)), 1)
+            STATE["cpu_temp_c"] = cpu_temp
             STATE["ram_used_bytes"] = ram_used
             STATE["ram_total_bytes"] = ram_total
             STATE["roce_gb_s"] = round(fabric_gb_s, 3)
