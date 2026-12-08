@@ -939,8 +939,9 @@
     if (!w || !h) return;
     const inset = Math.max(5, Math.round(8 * dpr));
     const plotW = Math.max(1, w - inset * 2);
-    const plotH = Math.max(1, h - inset * 2);
     const dual = viewMode === "dual6" || viewMode === "all12";
+    const plotTop = inset + (dual ? Math.ceil(h * .12) : 0);
+    const plotH = Math.max(1, h - inset - plotTop);
     const index = targetSys === "ep2" ? 1 : 0;
     const scale = (slot) => gauges[`ep${slot + 1}_tks`].scaleMax;
 
@@ -950,11 +951,11 @@
     scopeCtx.beginPath();
     for (let x = 0; x <= 20; x++) {
       const px = inset + plotW * x / 20;
-      scopeCtx.moveTo(px, inset);
+      scopeCtx.moveTo(px, plotTop);
       scopeCtx.lineTo(px, h - inset);
     }
     for (let y = 0; y <= 5; y++) {
-      const py = inset + plotH * y / 5;
+      const py = plotTop + plotH * y / 5;
       scopeCtx.moveTo(inset, py);
       scopeCtx.lineTo(w - inset, py);
     }
@@ -964,13 +965,14 @@
     for (let i = 0; i <= 5; i++) {
       const px = inset + plotW * i / 5;
       scopeCtx.fillText(String(i * 12), px - 2 * dpr, h - 2 * dpr);
-      scopeCtx.fillText(String(100 - i * 20), 1 * dpr, inset + plotH * i / 5 + dpr);
+      scopeCtx.fillText(String(100 - i * 20), 1 * dpr, plotTop + plotH * i / 5 + dpr);
     }
 
-    function trace(history, ceiling, color) {
+    function trace(history, ceiling, color, dashed = false) {
       scopeCtx.strokeStyle = color;
       scopeCtx.lineWidth = Math.max(.7, .85 * dpr);
       scopeCtx.shadowBlur = 1.4 * dpr;
+      scopeCtx.setLineDash(dashed ? [3 * dpr, 2 * dpr] : []);
       scopeCtx.shadowColor = color;
       scopeCtx.beginPath();
       for (let i = 0; i < history.length; i++) {
@@ -983,8 +985,8 @@
       scopeCtx.shadowBlur = 0;
     }
 
-    if (dual) trace(histEp[1].tks, scale(1), "#c28d50aa");
     trace(histEp[dual ? 0 : index].tks, scale(dual ? 0 : index), "#ead19c");
+    if (dual) trace(histEp[1].tks, scale(1), "#d78a67", true);
   }
 
   // =========================================================================

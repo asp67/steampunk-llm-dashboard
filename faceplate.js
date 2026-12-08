@@ -2,7 +2,10 @@
 const Kesselhaus = (() => {
   const width = 1536;
   const originalHeight = 1024;
-  const footerTop = 717;
+  const lowerPanelY = 818;
+  const manifoldY = 705;
+  const sessionWell = [167, 852, 294, 94];
+  const dualViews = new Set(["dual6", "all12"]);
   const meters = [
     { x: 322, y: 447, rx: 147, ry: 155, window: [233, 639, 180, 39], hub: [302, 428, 40, 40] },
     { x: 755, y: 447, rx: 146, ry: 155, window: [667, 638, 180, 41], hub: [735, 428, 40, 40] },
@@ -11,19 +14,17 @@ const Kesselhaus = (() => {
   const svgNS = "http://www.w3.org/2000/svg";
   const footerReadouts = [[1052, 881, 80, 36], [1169, 881, 80, 36], [1286, 881, 79, 36]];
   const controls = [
-    ["source", 216, 79, 99, 98, "Telemetry source"],
-    ["idle", 396, 83, 73, 83, "Idle zero"],
-    ["reset", 523, 83, 75, 83, "Reset peaks"],
-    ["dials", 699, 80, 107, 100, "Gauge count"],
-    ["simulate", 859, 83, 75, 83, "Simulation"],
-    ["metrics", 982, 83, 78, 83, "Change digital readings"],
-    ["setup", 1191, 80, 112, 99, "Setup"]
+    ["source", 212, 85, 106, 106, "Source", "SOURCE"],
+    ["idle", 397, 89, 76, 82, "Idle zero", "IDLE ZERO"],
+    ["reset", 542, 89, 76, 82, "Reset peaks", "RESET MAX"],
+    ["dials", 702, 84, 112, 106, "Dial count", "GAUGES"],
+    ["simulate", 895, 89, 76, 82, "Simulation", "SIMULATE"],
+    ["metrics", 1083, 89, 76, 82, "Change digital readings", "READOUTS"],
+    ["setup", 1227, 84, 106, 106, "Setup", "SETUP"]
   ];
   let svg;
   let live;
   let currentView;
-  let currentTarget;
-  let activeTags;
   let metricGroup = 0;
   let lastMetrics = [];
 
@@ -59,7 +60,13 @@ const Kesselhaus = (() => {
         <pattern id="photo-iron-tile" patternUnits="userSpaceOnUse" width="324" height="156">
           ${mirroredTile([457, 632, 162, 78], [0,0,162,78])}
         </pattern>
-        <clipPath id="photo-session-lamp-window"><ellipse cx="17.5" cy="18.5" rx="14.9" ry="15.3"/></clipPath>
+        <clipPath id="photo-session-lamp-window"><ellipse cx="0" cy="0" rx="15.5" ry="15.9"/></clipPath>
+        <linearGradient id="photo-recess-shadow" x2="0" y2="1">
+          <stop offset="0" stop-color="#130c0790"/>
+          <stop offset=".2" stop-color="#100a0440"/>
+          <stop offset=".76" stop-color="#170e063a"/>
+          <stop offset="1" stop-color="#1b110880"/>
+        </linearGradient>
         <radialGradient id="glass-overlay" cx="47%" cy="37%" r="65%">
           <stop offset="60%" stop-color="#fff5db" stop-opacity="0"/>
           <stop offset="94%" stop-color="#5a4628" stop-opacity=".16"/>
@@ -92,19 +99,34 @@ const Kesselhaus = (() => {
         <foreignObject x="553" y="864" width="391" height="81">
           <div xmlns="http://www.w3.org/1999/xhtml" id="photo-scope-mount"></div>
         </foreignObject>
+        <g id="photo-trace-legend" aria-hidden="true" visibility="hidden">
+          <path d="M779 873 h14" stroke="#ead19c" stroke-width="1.5"/>
+          <text x="796" y="876" id="photo-trace-ep1"></text>
+          <path d="M859 873 h14" stroke="#d78a67" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="876" y="876" id="photo-trace-ep2"></text>
+        </g>
         ${footerReadouts.map((area, i) =>
           `<g class="photo-stat" tabindex="0" role="button" aria-label="Change digital readings">
             <title></title>${rect(area, "url(#photo-digital-glass)", 3)}
             ${aperture([area[0]+5, area[1]+4, area[2]-10, area[3]-8], `photo-stat-${i}`)}
           </g>`).join("")}
+        <g id="photo-stat-slots" aria-hidden="true" pointer-events="none"></g>
       </g>
       <g id="photo-controls">
         ${controls.map(([id,x,y,w,h,label]) =>
           `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}">
             <button xmlns="http://www.w3.org/1999/xhtml" id="photo-control-${id}" class="photo-control"
-              type="button" aria-label="${label}" title="${label}"></button>
+              type="button" aria-label="${label}"></button>
           </foreignObject>`).join("")}
-        <g id="photo-toggle-indicators" pointer-events="none"></g>
+        <g class="photo-control-labels" aria-hidden="true" pointer-events="none">
+          ${controls.map(([, x,, w,,, label]) =>
+            `<text x="${x + w/2}" y="82">${label}</text>`).join("")}
+          <text id="photo-source-state" class="photo-control-state" x="265" y="195"></text>
+          <text id="photo-gauge-state" class="photo-control-state" x="758" y="195"></text>
+          <text id="photo-idle-state" class="photo-control-state" x="479" y="158"></text>
+          <text id="photo-sim-state" class="photo-control-state" x="977" y="158"></text>
+          <g id="photo-toggle-indicators"></g>
+        </g>
       </g>`;
     host.prepend(svg);
     svg.querySelector("#photo-scope-mount").appendChild(canvas);
@@ -172,25 +194,18 @@ const Kesselhaus = (() => {
 
   function layout(view, target, tags) {
     const previousView = currentView;
-    const dual = view === "dual6" || view === "all12";
+    const dual = dualViews.has(view);
     currentView = view;
-    currentTarget = target;
-    activeTags = tags;
     if (previousView !== view) metricGroup = 0;
-    const bottomY = { "3": footerTop, "6": 1014, dual6: 559, all12: 747 }[view];
-    const height = bottomY + originalHeight - footerTop;
+    const jointY = view === "dual6" ? 535 : 745;
+    const footerY = view === "3" ? lowerPanelY : view === "6" ? 1119 : jointY + lowerPanelY - manifoldY;
+    const height = footerY + originalHeight - lowerPanelY;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.dataset.view = view;
     svg.closest(".chassis-outer").style.setProperty("--photo-aspect", width / height);
     if (previousView !== view) {
-      get("photo-metal").innerHTML = view === "3" ? `<use href="#kesselhaus-photo"/>` : [
-        slice([0, 0, width, dual ? 206 : footerTop]),
-        rect([64, dual ? 206 : footerTop, 1347, bottomY - (dual ? 206 : footerTop)], "url(#photo-iron-tile)"),
-        slice([0, 229, 64, 465], [0, dual ? 206 : footerTop, 64, bottomY - (dual ? 206 : footerTop)]),
-        slice([1411, 229, 125, 465], [1411, dual ? 206 : footerTop, 125, bottomY - (dual ? 206 : footerTop)]),
-        slice([0, footerTop, width, originalHeight-footerTop], [0, bottomY, width, originalHeight-footerTop])
-      ].join("");
-      get("photo-footer").setAttribute("transform", `translate(0 ${bottomY-footerTop})`);
+      get("photo-metal").innerHTML = cabinetMarkup(view, jointY, footerY);
+      get("photo-footer").setAttribute("transform", `translate(0 ${footerY-lowerPanelY})`);
     }
     for (let i=0; i<live.gaugeDefs.length; i++) {
       const def = live.gaugeDefs[i];
@@ -203,8 +218,8 @@ const Kesselhaus = (() => {
       if (!visible) continue;
       const column = i % 3;
       const bank = def.sys === "ep1" ? 0 : 1;
-      const x = dual ? (bank === 0 ? 179 : 882) + 225 * column : photo.x;
-      const top = dual ? (hardware ? 498 : 238) : (hardware ? 729 : 208);
+      const x = dual ? (bank === 0 ? 176 : 867) + 212 * column : photo.x;
+      const top = dual ? (hardware ? 498 : 238) : (hardware ? 831 : 208);
       const scale = dual ? (hardware ? .40 : .50) : (hardware ? .54 : 1);
       const imageBody = instrument.querySelector(".photo-shell");
       imageBody.style.display = dual || hardware ? "" : "none";
@@ -214,28 +229,85 @@ const Kesselhaus = (() => {
     if (dual) {
       for (let i=0;i<2;i++) {
         const label = document.createElementNS(svgNS, "text");
-        label.setAttribute("x", i === 0 ? "402" : "1106");
+        label.setAttribute("x", i === 0 ? "388" : "1079");
         label.setAttribute("y", "226");
         label.setAttribute("class", "photo-bank-label");
         label.textContent = tags[i];
         get("photo-endpoints").append(label);
       }
     }
-    const originalSocketArea = [158, 851, 346, 103];
-    get("photo-session-background").innerHTML = dual ? `${rect(originalSocketArea, "#211910", 4)}
-      ${slice([457, 632, 162, 78], [162,855,338,95])}
-      <path d="M330 856 v92" stroke="#382d23" stroke-width="1.5"/>
-      <text class="photo-session-label" id="photo-sessions-label-ep1" x="244" y="940"></text>
-      <text class="photo-session-label" id="photo-sessions-label-ep2" x="416" y="940"></text>` : "";
+    const mount = get("photo-session-background");
+    mount.innerHTML = sessionBacking(dual);
     if (dual) {
-      get("photo-sessions-label-ep1").textContent = tags[0];
-      get("photo-sessions-label-ep2").textContent = tags[1];
+      for (let i = 0; i < tags.length; i++) {
+        get(`photo-sessions-label-ep${i + 1}`).textContent = tags[i];
+        get(`photo-trace-ep${i + 1}`).textContent = tags[i];
+      }
     }
-    get("photo-session-ep1").style.display = dual || target === "ep1" ? "" : "none";
-    get("photo-session-ep2").style.display = dual || target === "ep2" ? "" : "none";
-    get("photo-session-ep1").setAttribute("transform", dual ? "translate(158 867) scale(.5)" : "translate(158 851)");
-    get("photo-session-ep2").setAttribute("transform", dual ? "translate(331 867) scale(.5)" : "translate(158 851)");
+    get("photo-trace-legend").setAttribute("visibility", dual ? "visible" : "hidden");
+
+    for (let i = 0; i < 2; i++) {
+      const key = `ep${i + 1}`;
+      const rack = get(`photo-session-${key}`);
+      const visible = dual || target === key;
+      rack.style.display = visible ? "" : "none";
+      rack.setAttribute("aria-hidden", String(!visible));
+      rack.setAttribute("transform", dual ? `translate(${167 + 149*i} 862) scale(.48)` : "translate(167 851)");
+    }
+    const metricSwitch = get("photo-control-metrics");
+    metricSwitch.setAttribute("aria-label", dual ? "Swap endpoint rows" : "Change digital readings");
     renderMetrics(lastMetrics);
+  }
+
+  function cabinetMarkup(view, jointY, footerY) {
+    if (view === "3") return `<use href="#kesselhaus-photo"/>`;
+
+    if (view === "6") {
+      // Insert this row *after* the unbroken three-gauge manifold and its bend.
+      const extensionHeight = footerY - lowerPanelY;
+      return [
+        slice([0, 0, width, lowerPanelY]),
+        rect([64, lowerPanelY, 1398, extensionHeight], "url(#photo-iron-tile)"),
+        slice([0, 426, 64, 250], [0, lowerPanelY, 64, extensionHeight]),
+        slice([1462, 426, 74, 250], [1462, lowerPanelY, 74, extensionHeight]),
+        slice([0, lowerPanelY, width, originalHeight-lowerPanelY], [0, footerY, width, originalHeight-lowerPanelY])
+      ].join("");
+    }
+
+    const top = 206;
+    const fieldHeight = jointY - top;
+    const railHeight = manifoldY - top;
+    const railX = 1394;
+    // The full pipe stays in the uninterrupted right-hand rail and the lower slice.
+    return [
+      slice([0, 0, width, top]),
+      rect([64, top, railX - 64, fieldHeight], "url(#photo-iron-tile)"),
+      slice([0, top, 64, railHeight], [0, top, 64, fieldHeight]),
+      slice([railX, top, width - railX, railHeight], [railX, top, width - railX, fieldHeight]),
+      slice([0, manifoldY, width, originalHeight-manifoldY], [0, jointY, width, originalHeight-manifoldY]),
+      ...meters.map(({ x }) => manifoldFlange(x, jointY))
+    ].join("");
+  }
+
+  function manifoldFlange(x, y) {
+    // The original collars plug into a visible flange where they meet the extended plate.
+    const cap = `photo-flange-${x}`;
+    const profile = "M 3 19 3 8 11 2 61 2 69 8 69 19 61 24 11 24 Z";
+    return `<g transform="translate(${x-36} ${y-16})">
+      <defs><clipPath id="${cap}"><path d="${profile}"/></clipPath></defs>
+      <path d="${profile}" transform="translate(2 3)" fill="#0f0906" opacity=".8"/>
+      <g clip-path="url(#${cap})">${slice([x-36, 686, 72, 25], [0, 0, 72, 25])}</g>
+      <path d="M 4 8 11 2 61 2 68 8" fill="none" stroke="#ba9366" stroke-width="1.25" opacity=".8"/>
+      <path d="M 3 19 11 24 61 24 69 19" fill="none" stroke="#3b2415" stroke-width="1.3"/>
+    </g>`;
+  }
+
+  function sessionBacking(dual) {
+    return `${slice([457, 632, 162, 78], sessionWell)}
+      ${rect(sessionWell, "url(#photo-recess-shadow)", 3)}
+      ${dual ? `<path d="M313 856 v88" stroke="#271e17" stroke-width="2"/>
+        <text class="photo-session-label" id="photo-sessions-label-ep1" x="237" y="937"></text>
+        <text class="photo-session-label" id="photo-sessions-label-ep2" x="387" y="937"></text>` : ""}`;
   }
 
   function sessions(key, allowed, running) {
@@ -243,38 +315,53 @@ const Kesselhaus = (() => {
     const signature = [allowed, running].join("/");
     if (rack.dataset.sessions === signature) return;
     rack.dataset.sessions = signature;
-    const socket = [211, 857, 35, 38];
-    const lit = [169, 856, 35, 38];
+    const socket = [212, 858, 33, 34];
+    const lit = [168, 858, 33, 34];
     rack.innerHTML = `<title>${running} active / ${allowed} configured sessions</title>` +
       Array.from({length:16}, (_, index) => {
-        const col = index % 8;
-        const row = Math.floor(index / 8);
-        const area = [12+42.2*col, 5+53*row, 35, 38];
-        if (index >= allowed) return slice(socket, area);
+        const x = 17 + 37.05 * (index % 8);
+        const y = index < 8 ? 24 : 74;
+        const installed = index < allowed;
         const on = index < running;
-        return `${slice(socket, area)}
-          <g transform="translate(${area[0]} ${area[1]})" clip-path="url(#photo-session-lamp-window)"
-            class="${on ? "" : "photo-lamp-off"}">
-            ${slice(lit, [0, 0, 35, 38])}
-          </g>`;
+        return `<g class="photo-session-slot" data-slot="${index + 1}" transform="translate(${x} ${y})">
+          <ellipse cx="1" cy="2.8" rx="16.1" ry="16.3" fill="#100905" opacity=".8"/>
+          <g clip-path="url(#photo-session-lamp-window)" class="${installed && !on ? "photo-lamp-off" : ""}">
+            ${slice(installed ? lit : socket, [-16.5, -17, 33, 34])}
+          </g>
+        </g>`;
       }).join("");
   }
 
   function renderMetrics(metrics) {
     lastMetrics = metrics;
     if (!svg || metrics.length < 6) return;
-    const start = metricGroup * 3;
-    for (let i=0;i<3;i++) {
-      const { label, value } = metrics[start+i];
-      const short = String(value).match(/-?\d+(?:\.\d+)?\s*[KMG%]?/i)?.[0].trim() || "--";
+    const dual = dualViews.has(currentView);
+    const order = metricGroup ? [1, 0] : [0, 1];
+    const shortValue = (value) => String(value).match(/-?\d+(?:\.\d+)?\s*[KMG%]?/i)?.[0].trim() || "--";
+    const describe = ({ label, value }) => `${label.replace(/<br\s*\/?>/gi, " ")} ${value}`;
+
+    for (let i = 0; i < 3; i++) {
       const cell = get(`photo-stat-${i}`);
-      cell.innerHTML = live.digits(short, "amber");
-      const title = cell.parentElement.querySelector("title");
-      const prefix = currentView === "all12" || currentView === "dual6" ? `${activeTags[metricGroup]} · ` : "";
-      const description = `${prefix}${label.replace(/<br\s*\/?>/gi, " ")} ${value}`;
-      title.textContent = description;
-      cell.parentElement.setAttribute("aria-label", `${description}. Change digital readings`);
+      const item = metrics[metricGroup*3 + i];
+      const readings = dual ? order.map((slot) => metrics[slot*3 + i]) : [item];
+      if (dual) {
+        const innerWidth = footerReadouts[i][2] - 10;
+        cell.innerHTML = readings.map(({ value }, row) => `
+          <svg x="8" y="${17 * row - 3}" width="${innerWidth - 8}" height="16.5" data-endpoint="${order[row]+1}">
+            ${live.digits(shortValue(value), "amber")}
+          </svg>`).join("");
+      } else {
+        cell.innerHTML = live.digits(shortValue(item.value), "amber");
+      }
+      const description = readings.map(describe).join(" · ");
+      cell.parentElement.querySelector("title").textContent = description;
+      cell.parentElement.setAttribute("aria-label", `${description}. ${dual ? "Swap endpoint rows" : "Change digital readings"}`);
     }
+
+    get("photo-stat-slots").innerHTML = dual ? footerReadouts.map(([x, y, w]) => `
+      <path d="M ${x+3} ${y+18} h ${w-6}" stroke="#815937" stroke-width=".6" opacity=".7"/>
+      ${order.map((slot, row) =>
+        `<text class="photo-stat-index" x="${x+8}" y="${y + 13 + row*17}">${slot+1}</text>`).join("")}`).join("") : "";
   }
 
   function cycleMetrics() {
@@ -283,33 +370,32 @@ const Kesselhaus = (() => {
   }
 
   function setStatus(status) {
-    const setup = get("photo-control-setup");
-    setup.title = `Setup · ${status}`;
-    setup.setAttribute("aria-label", setup.title);
+    get("photo-control-setup").setAttribute("aria-label", `Setup · ${status}`);
   }
 
   function switchState({ source, dialCount, idle, sim, tags }) {
+    const sourceIndex = source === "ep1" ? 0 : source === "ep2" ? 1 : 2;
+    const sourceLabel = sourceIndex === 2 ? "BOTH" : tags[sourceIndex];
     const labels = {
-      source: `Source ${source === "both" ? "both endpoints" : tags[source === "ep2" ? 1 : 0]}. Change source`,
+      source: `Source ${sourceLabel}. Change source`,
       dials: `${dialCount} gauges. Change gauge count`,
       idle: `Idle zero ${idle ? "on" : "off"}. Toggle idle zero`,
       simulate: `Simulation ${sim ? "on" : "off"}. Toggle simulation`
     };
     for (const [key,label] of Object.entries(labels)) {
-      const button = get(`photo-control-${key}`);
-      button.title = label;
-      button.setAttribute("aria-label", label);
+      get(`photo-control-${key}`).setAttribute("aria-label", label);
     }
     get("photo-control-idle").setAttribute("aria-pressed", idle);
     get("photo-control-simulate").setAttribute("aria-pressed", sim);
-    const positions = [[264, 124, source === "ep1" ? -40 : source === "ep2" ? 0 : 40],
-      [751, 122, dialCount === 3 ? -34 : dialCount === 6 ? 0 : 35]];
-    get("photo-toggle-indicators").innerHTML = positions.map(([x,y,angle], i) => `
-      <defs><clipPath id="photo-knob-${i}"><circle cx="${x}" cy="${y}" r="29"/></clipPath></defs>
-      <g clip-path="url(#photo-knob-${i})">
-        <g transform="rotate(${angle} ${x} ${y})">${slice([x-41, y-41, 82, 82])}</g>
-      </g>`).join("") + (sim ? `<circle cx="920" cy="151" r="5" fill="#ffc16c" opacity=".95"/>` : "") +
-      (idle ? `<circle cx="455" cy="151" r="5" fill="#ffc16c" opacity=".95"/>` : "");
+    get("photo-source-state").textContent = sourceLabel;
+    get("photo-gauge-state").textContent = dialCount;
+    get("photo-idle-state").textContent = idle ? "ON" : "OFF";
+    get("photo-sim-state").textContent = sim ? "ON" : "OFF";
+
+    const detents = (x, selected) => Array.from({length:3}, (_, i) =>
+      `<circle cx="${x + 8*i}" cy="186" r="2" class="photo-detent${i === selected ? " selected" : ""}"/>`).join("");
+    get("photo-toggle-indicators").innerHTML = detents(226, sourceIndex) +
+      detents(724, [3,6,12].indexOf(dialCount));
   }
 
   return { mount, layout, sessions, renderMetrics, switchState, setStatus };

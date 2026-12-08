@@ -51,7 +51,22 @@ html, body { padding: 0; }
   cursor: pointer;
   background: transparent;
 }
-.photo-control:hover { background: #e5bf7612; }
+.photo-control:hover { outline: 1px solid #e5bf7680; outline-offset: -2px; }
+.photo-control:active { background: #120a0638; }
+.photo-control-labels {
+  text-anchor: middle;
+  fill: #e2c7a2;
+  stroke: #1b120d;
+  stroke-width: 1.1px;
+  paint-order: stroke;
+  font: bold 15px Georgia, serif;
+  letter-spacing: 1px;
+}
+.photo-control-state { fill: #f0c484; font-size: 13px; }
+.photo-detent { fill: #4a3b2a; stroke: #1b120d; stroke-width: 1px; }
+.photo-detent.selected { fill: #f3a943; stroke: #704114; }
+.photo-stat-index { text-anchor: middle; fill: #e8b771; font: bold 10px Georgia, serif; }
+#photo-trace-legend text { fill: #e7d0ac; font: 10px Consolas, monospace; }
 .photo-control:focus-visible { outline: 2px solid #ffc079; outline-offset: -3px; }
 .photo-stat { cursor: pointer; }
 .photo-stat:focus-visible { outline: 2px solid #ffc079; outline-offset: 3px; }
