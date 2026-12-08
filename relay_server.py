@@ -70,7 +70,7 @@ def sanitize_endpoint(ep, idx):
     if conn_mode not in ("agent", "direct"):
         conn_mode = "agent"
     try:
-        max_sess = max(0, min(32, int(ep.get("maxSessions", 0) or 0)))
+        max_sess = max(0, min(16, int(ep.get("maxSessions", 0) or 0)))
     except Exception:
         max_sess = 0
 

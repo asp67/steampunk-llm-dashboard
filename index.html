@@ -1036,29 +1036,26 @@
   }
 
   /* --- Per-Mode Pod Scaling Inside the Square-Page Board --- */
-  /* Vertical Modes (3, 6, Dual-6): Keep digital blocks anchored to card bottom & 2-row session rack above TK/S digital block */
-  body[data-view="3"] .readout-frame,
-  body[data-view="6"] .readout-frame,
-  body[data-view="dual6"] .readout-frame {
-    margin-top: auto;
-  }
+  /* Vertical Modes (3, 6, Dual-6): Top-to-Bottom in TK/S -> Brass Plaque, Gauge, Digital Block, Sessions Plaque, 2x8 Lamps */
   body[data-view="6"] .dial-stage {
-    max-width: 218px;
+    max-width: 230px;
   }
   body[data-view="dual6"] .dial-stage {
-    max-width: 196px;
+    max-width: 212px;
+  }
+  body[data-view="3"] .pod-tks .session-lamp-rack {
+    margin-top: 7px;
   }
   body[data-view="6"] .pod-tks .session-lamp-rack,
   body[data-view="dual6"] .pod-tks .session-lamp-rack {
-    margin-top: -2px;
-    margin-bottom: 3px;
+    margin-top: 5px;
   }
   body[data-view="3"] .sess-lamps-row {
-    max-width: 176px;
+    max-width: 184px;
   }
   body[data-view="6"] .sess-lamps-row,
   body[data-view="dual6"] .sess-lamps-row {
-    max-width: 146px;
+    max-width: 156px;
   }
 
   /* 3 DIALS Mode: Hero-sized 296px instruments centered on the square board */
@@ -1077,12 +1074,9 @@
     max-width: 296px;
     margin: -6px 0;
   }
-  body[data-view="3"] .pod-tks .session-lamp-rack {
-    margin-top: 2px;
-    margin-bottom: 6px;
-  }
   body[data-view="3"] .readout-frame {
     max-width: 216px;
+    margin-top: -3px;
     padding: 5px 17px 6px;
   }
   body[data-view="3"] .readout-label {
@@ -1107,51 +1101,51 @@
     padding: 4px 8px 4px 5px;
     border-radius: 6px;
   }
-  /* TK/S Cards in ALL 12 Mode:
-     Top    : Small "SESSIONS" Brass Caption Plaque + 3x8 Matrix of Gauge-Style Filament Lamps & Metal Blanking Disks
-     Bottom : TK/S Brass Plaque Directly on Top of Digital Instrument Block */
+  /* TK/S Cards in ALL 12 Mode (Left: Gauge · Right Top-to-Bottom: TK/S Brass Plaque -> Digital Block -> Sessions Plaque -> 2x8 Lamps) */
   body[data-view="all12"] .instrument-pod.pod-tks {
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: auto auto 1fr;
     align-content: stretch;
     align-items: stretch;
-    row-gap: 3px;
+    row-gap: 4px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .dial-stage {
     grid-column: 1;
     grid-row: 1 / 4;
     align-self: center;
   }
-  body[data-view="all12"] .instrument-pod.pod-tks .session-lamp-rack {
+  body[data-view="all12"] .instrument-pod.pod-tks .nameplate {
     grid-column: 2;
     grid-row: 1;
+    height: 22px;
     align-self: start;
-    padding-top: 1px;
-    gap: 2px;
+    margin-top: 2px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .readout-frame {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    padding: 3px 11px 4px;
+  }
+  body[data-view="all12"] .instrument-pod.pod-tks .session-lamp-rack {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    margin-top: 0;
+    padding-bottom: 1px;
+    gap: 3px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .sess-lamps-row {
     max-width: none;
   }
-  body[data-view="all12"] .instrument-pod.pod-tks .nameplate {
-    grid-column: 2;
-    grid-row: 2;
-    height: 21px;
-    align-self: end;
-  }
-  body[data-view="all12"] .instrument-pod.pod-tks .readout-frame {
-    grid-column: 2;
-    grid-row: 3;
-    align-self: end;
-    padding: 3px 11px 3.5px;
-  }
   body[data-view="all12"] .instrument-pod.pod-tks .readout-window {
-    row-gap: 3.5px;
-    padding: 2.5px 6px 3px;
+    row-gap: 4px;
+    padding: 3px 6px 3.5px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .seven-seg-box {
-    height: 18px;
+    height: 18.5px;
   }
   body[data-view="all12"] .instrument-pod.pod-tks .seven-seg-box svg {
-    height: 17.5px;
+    height: 18px;
   }
   body[data-view="all12"] .dial-stage {
     grid-column: 1;
@@ -1844,7 +1838,7 @@
           <div class="cfg-row-2">
             <label class="cfg-field">
               <span>Max Sessions</span>
-              <input type="number" id="ep0-sessions" min="0" max="24" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 24 lamp slots)">
+              <input type="number" id="ep0-sessions" min="0" max="16" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 16 lamp slots)">
             </label>
             <label class="cfg-field">
               <span>Cluster Peer Agents (Opt. Multi-Node GB10)</span>
@@ -1906,7 +1900,7 @@
           <div class="cfg-row-2">
             <label class="cfg-field">
               <span>Max Sessions</span>
-              <input type="number" id="ep1-sessions" min="0" max="24" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 24 lamp slots)">
+              <input type="number" id="ep1-sessions" min="0" max="16" value="0" title="0 = Auto-detect allowed concurrent sessions (up to 16 lamp slots)">
             </label>
             <label class="cfg-field">
               <span>Cluster Peer Agents (Opt. Multi-Node GB10)</span>
@@ -2474,16 +2468,6 @@
           </svg>
         </div>
 
-        ${def.metric === "tks" ? `
-        <div class="session-lamp-rack" id="sess-rack-${def.sys}" title="Concurrent Sessions: 0 Running / 1 Allowed">
-          <div class="sessions-plaque">
-            <span class="rivet left" style="--r:${14 + idx * 17}deg"></span>
-            <span class="sessions-plaque-text">SESSIONS</span>
-            <span class="rivet right" style="--r:${-19 + idx * 23}deg"></span>
-          </div>
-          <div class="sess-lamps-row" id="sess-lamps-${def.sys}"></div>
-        </div>` : ""}
-
         <div class="readout-frame">
           <span class="rivet left" style="--r:${36 + idx * 15}deg"></span>
           <div class="readout-window">
@@ -2498,6 +2482,16 @@
           </div>
           <span class="rivet right" style="--r:${-22 + idx * 19}deg"></span>
         </div>
+
+        ${def.metric === "tks" ? `
+        <div class="session-lamp-rack" id="sess-rack-${def.sys}" title="Concurrent Sessions: 0 Running / 16 Max">
+          <div class="sessions-plaque">
+            <span class="rivet left" style="--r:${14 + idx * 17}deg"></span>
+            <span class="sessions-plaque-text">SESSIONS</span>
+            <span class="rivet right" style="--r:${-19 + idx * 23}deg"></span>
+          </div>
+          <div class="sess-lamps-row" id="sess-lamps-${def.sys}"></div>
+        </div>` : ""}
       `;
 
       bayEl.appendChild(pod);
@@ -2767,7 +2761,7 @@
     if (!["auto", "rtx", "gb10"].includes(hwProfile)) hwProfile = "auto";
     let connMode = String((ep && ep.connMode) || "agent").toLowerCase();
     if (!["agent", "direct"].includes(connMode)) connMode = "agent";
-    const maxSessions = Math.max(0, Math.min(24, parseInt((ep && ep.maxSessions) || 0, 10) || 0));
+    const maxSessions = Math.max(0, Math.min(16, parseInt((ep && ep.maxSessions) || 0, 10) || 0));
     return {
       enabled: Boolean(ep && ep.enabled),
       tag,
@@ -2842,10 +2836,10 @@
   const elSetupBanner = document.getElementById("setup-banner");
   const elConfigPage = document.getElementById("config-page");
 
-  // --- 3x8 GAUGE-STYLE GREEN FILAMENT SESSION LAMPS & METAL BLANKING DISKS ---
+  // --- 2x8 (16 MAX) GAUGE-STYLE GREEN FILAMENT SESSION LAMPS & METAL BLANKING DISKS ---
   const SESSION_GRID_COLS = 8;
-  const SESSION_GRID_ROWS = 3;
-  const SESSION_GRID_TOTAL = SESSION_GRID_COLS * SESSION_GRID_ROWS; // 24 total socket positions
+  const SESSION_GRID_ROWS = 2;
+  const SESSION_GRID_TOTAL = SESSION_GRID_COLS * SESSION_GRID_ROWS; // 16 total socket positions
 
   function buildSessionSlotSVG(slotKey, idx, isConfiguredLamp) {
     const col = idx % SESSION_GRID_COLS;
@@ -2907,7 +2901,7 @@
       for (let i = 0; i < SESSION_GRID_TOTAL; i++) {
         cells += buildSessionSlotSVG(slotState.key, i, i < allowed);
       }
-      rowEl.innerHTML = `<svg class="sess-matrix-svg" viewBox="0 0 192 69" aria-label="Session Lamps (${allowed} configured of 24)">${cells}</svg>`;
+      rowEl.innerHTML = `<svg class="sess-matrix-svg" viewBox="0 0 192 46" aria-label="Session Lamps (${allowed} configured of 16)">${cells}</svg>`;
     }
 
     for (let i = 0; i < allowed; i++) {

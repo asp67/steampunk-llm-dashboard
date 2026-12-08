@@ -5,7 +5,7 @@ A vintage steampunk single-page telemetry console for monitoring up to **two liv
 ## Highlights
 
 - **Up to 2 Configurable Inference Endpoints**: Strictly bounded to 2 connection slots so the 3-, 6-, Dual-6, and 12-gauge single-square-page layout stays crisp without scrollbars.
-- **3×8 Gauge-Style Session Lamp Matrix**: Each endpoint's `TK/S` card features a small riveted `"SESSIONS"` brass caption plaque above a **3×8 (24-slot) panel-mounted matrix** directly on the weathered steel background — configured/allowed sessions install miniature gauge-style emerald-green glass filament lamps (lighting one green filament bulb per active session), while unconfigured slots are sealed with stamped-metal blanking disks.
+- **2×8 (16-Slot) Gauge-Style Session Lamp Matrix**: Below the `TK/S` gauge and digital readout block sits a small riveted `"SESSIONS"` brass caption plaque and a **2×8 (16-max) panel-mounted matrix** directly on the weathered steel background — configured/allowed sessions install miniature gauge-style emerald-green glass filament lamps (lighting one green filament bulb per active session), while unconfigured slots are sealed with stamped-metal blanking disks.
 - **Zero Hardcoded Configuration**: Configure endpoints directly from the built-in **SETUP** page (`config.json` on backend + `localStorage` in browser; template in `config.example.json`).
 - **Deploy-Only Cross-Platform Agent (`deploy/retro_telemetry_agent.zip`)**:
   - **OS Support**: Windows & Linux (Python 3.8+ standard library only — zero `pip` installs).
