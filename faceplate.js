@@ -18,7 +18,16 @@ const Kesselhaus = (() => {
   const knobOuterRadius = 48.5;
   const leverBaseRadiusX = 24;
   const leverBaseOffsetX = 1;
-  const originalControls = [[265, 116], [435, 70], [580, 70], [758, 140], [933, 70], [1121, 87], [1280, 116]];
+  // Exact footprints & immediately adjacent left/right clean metal spans for each original photographed control
+  const originalControls = [
+    { cx: 265, cy: 137, rx: 57, ry: 50, left: [136, 83, 72, 111], right: [328, 83, 74, 111] },
+    { cx: 435, cy: 138, rx: 31, ry: 38, left: [336, 83, 66, 111], right: [474, 83, 68, 111] },
+    { cx: 580, cy: 138, rx: 31, ry: 38, left: [476, 83, 68, 111], right: [618, 83, 68, 111] },
+    { cx: 758, cy: 135, rx: 66, ry: 55, left: [618, 79, 72, 117], right: [830, 79, 76, 117], topY: 79, h: 117 },
+    { cx: 934, cy: 138, rx: 31, ry: 38, left: [832, 83, 72, 111], right: [974, 83, 74, 111] },
+    { cx: 1121, cy: 136, rx: 34, ry: 42, left: [1004, 83, 82, 111], right: [1156, 83, 68, 111] },
+    { cx: 1280, cy: 137, rx: 57, ry: 50, left: [1156, 83, 70, 111], right: [1338, 83, 68, 111] }
+  ];
   const controls = [
     { id: "source", center: 150, label: "Source", title: "SOURCE", positions: ["1", "2", "1+2"] },
     { id: "idle", center: 372, label: "Idle zero", title: "IDLE ZERO" },
@@ -62,15 +71,97 @@ const Kesselhaus = (() => {
     svg.innerHTML = `
       <defs>
         <image id="kesselhaus-photo" width="1536" height="1024" href="assets/kesselhaus.png"/>
-        <pattern id="photo-iron-tile" patternUnits="userSpaceOnUse" width="324" height="156">
-          ${mirroredTile([457, 632, 162, 78], [0,0,162,78])}
+        <image id="kesselhaus-iron" width="1330" height="652" href="assets/kesselhaus-iron.png"/>
+        <pattern id="photo-iron-tile" patternUnits="userSpaceOnUse" x="64" y="206" width="1330" height="532">
+          <use href="#kesselhaus-iron"/>
         </pattern>
-        <clipPath id="photo-session-lamp-window"><ellipse cx="0" cy="0" rx="15.5" ry="15.9"/></clipPath>
-        <linearGradient id="photo-recess-shadow" x2="0" y2="1">
-          <stop offset="0" stop-color="#130c0790"/>
-          <stop offset=".2" stop-color="#100a0440"/>
-          <stop offset=".76" stop-color="#170e063a"/>
-          <stop offset="1" stop-color="#1b110880"/>
+        <linearGradient id="photo-six-seam-fade" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#000"/>
+          <stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <mask id="photo-six-extension-mask" maskUnits="userSpaceOnUse" x="64" y="691" width="1330" height="315">
+          <rect x="64" y="691" width="1330" height="16" fill="url(#photo-six-seam-fade)"/>
+          <rect x="64" y="706" width="1330" height="300" fill="#fff"/>
+        </mask>
+        <filter id="photo-feather-1" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.4"/>
+        </filter>
+        <filter id="photo-feather-2" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="2.4"/>
+        </filter>
+        <filter id="photo-feather-3" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="3.1"/>
+        </filter>
+        <filter id="photo-feather-4" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="4.5"/>
+        </filter>
+        <filter id="photo-feather-6" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="6.2"/>
+        </filter>
+        <radialGradient id="photo-hole-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".56" stop-color="#fff"/>
+          <stop offset=".73" stop-color="#c6c6c6"/>
+          <stop offset=".88" stop-color="#525252"/>
+          <stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <linearGradient id="photo-lr-crossfade" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#000"/>
+          <stop offset=".18" stop-color="#000"/>
+          <stop offset=".82" stop-color="#fff"/>
+          <stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <radialGradient id="photo-actuator-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#0f0905" stop-opacity=".78"/>
+          <stop offset=".68" stop-color="#0f0905" stop-opacity=".54"/>
+          <stop offset=".88" stop-color="#0f0905" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#0f0905" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="photo-rotary-rim-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".92" stop-color="#fff"/>
+          <stop offset=".97" stop-color="#b8b8b8"/>
+          <stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <mask id="photo-rotary-mask" maskUnits="userSpaceOnUse" x="-48" y="-48" width="96" height="96">
+          <circle cx="0" cy="0" r="47" fill="url(#photo-rotary-rim-fade)"/>
+        </mask>
+        <mask id="photo-switch-socket-mask" maskUnits="userSpaceOnUse" x="-24" y="-24" width="48" height="48">
+          <circle cx="0" cy="0" r="23" fill="url(#photo-rotary-rim-fade)"/>
+        </mask>
+        <radialGradient id="photo-session-slot-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".71" stop-color="#fff"/>
+          <stop offset=".84" stop-color="#c8c8c8"/>
+          <stop offset=".94" stop-color="#4d4d4d"/>
+          <stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <mask id="photo-session-lamp-mask" maskUnits="userSpaceOnUse" x="-17" y="-17.5" width="34" height="35">
+          <ellipse cx="0" cy="-.2" rx="15.3" ry="15.7" fill="url(#photo-session-slot-fade)"/>
+        </mask>
+        <radialGradient id="photo-slot-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#0d0704" stop-opacity=".76"/>
+          <stop offset=".64" stop-color="#0d0704" stop-opacity=".48"/>
+          <stop offset=".86" stop-color="#0d0704" stop-opacity=".16"/>
+          <stop offset="1" stop-color="#0d0704" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="photo-green-spill" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#7dff6b" stop-opacity=".34"/>
+          <stop offset=".55" stop-color="#45c940" stop-opacity=".14"/>
+          <stop offset="1" stop-color="#2fa32c" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="photo-field-top-fade" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#0e0906" stop-opacity=".66"/>
+          <stop offset=".35" stop-color="#140d09" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#140d09" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="photo-field-left-fade" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#0e0906" stop-opacity=".62"/>
+          <stop offset="1" stop-color="#0e0906" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="photo-field-right-fade" x1="1" x2="0" y1="0" y2="0">
+          <stop offset="0" stop-color="#0e0906" stop-opacity=".62"/>
+          <stop offset="1" stop-color="#0e0906" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="photo-glass-crescent" gradientUnits="userSpaceOnUse" x1="74" y1="72" x2="165" y2="161">
           <stop stop-color="#fffdf3" stop-opacity=".63"/>
@@ -83,17 +174,11 @@ const Kesselhaus = (() => {
           <stop offset=".72" stop-color="#fffdf8" stop-opacity=".82"/>
           <stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
         </linearGradient>
-        <linearGradient id="photo-steel-mask" x1="0" x2="1" y1="0" y2="0">
-          <stop stop-color="#000"/>
-          <stop offset=".085" stop-color="#fff"/>
-          <stop offset=".915" stop-color="#fff"/>
-          <stop offset="1" stop-color="#000"/>
-        </linearGradient>
         <clipPath id="photo-control-plaque">
           <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"/>
         </clipPath>
-        <mask id="photo-plaque-lettering" maskUnits="userSpaceOnUse" x="30" y="5" width="56" height="22">
-          <rect x="30" y="6" width="56" height="20" rx="3" fill="url(#photo-steel-mask)"/>
+        <mask id="photo-plaque-lettering" maskUnits="userSpaceOnUse" x="18" y="2" width="82" height="27">
+          <rect x="25" y="6.5" width="68" height="18" rx="6" fill="#fff" filter="url(#photo-feather-2)"/>
         </mask>
         <radialGradient id="photo-lamp-yellow" cx="44%" cy="37%" r="67%">
           <stop stop-color="#fffce1"/>
@@ -141,8 +226,16 @@ const Kesselhaus = (() => {
           <stop stop-color="#3c3023"/><stop offset=".48" stop-color="#18130e"/><stop offset="1" stop-color="#080705"/>
         </linearGradient>
         <linearGradient id="photo-digital-glass" x2="0" y2="1">
-          <stop stop-color="#120b06"/><stop offset=".45" stop-color="#211309"/><stop offset="1" stop-color="#110905"/>
+          <stop stop-color="#120b06"/>
+          <stop offset=".45" stop-color="#211309"/>
+          <stop offset="1" stop-color="#110905"/>
         </linearGradient>
+        <filter id="photo-window-soft" x="-8%" y="-12%" width="116%" height="124%">
+          <feGaussianBlur stdDeviation=".9"/>
+        </filter>
+        <filter id="photo-shell-drop" x="-10%" y="-10%" width="120%" height="122%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#090604" flood-opacity=".62"/>
+        </filter>
         <clipPath id="photo-dial-window"><circle cx="160" cy="160" r="115.2"/></clipPath>
         <clipPath id="photo-hub-window"><circle cx="160" cy="160" r="15.3"/></clipPath>
         <filter id="photo-needle-shadow" x="-.15" y="-.15" width="1.3" height="1.3">
@@ -168,14 +261,14 @@ const Kesselhaus = (() => {
         </g>
         ${footerReadouts.map((area, i) =>
           `<g class="photo-stat">
-            <title></title>${rect(area, "url(#photo-digital-glass)", 3)}
+            <title></title><g filter="url(#photo-window-soft)">${rect(area, "url(#photo-digital-glass)", 3.5)}</g>
             ${aperture([area[0]+5, area[1]+4, area[2]-10, area[3]-8], `photo-stat-${i}`)}
           </g>`).join("")}
         <g id="photo-stat-slots" aria-hidden="true" pointer-events="none"></g>
       </g>
       <g id="photo-controls">
         <g aria-hidden="true" pointer-events="none">
-          ${originalControls.map(([x, w], i) => controlBacking(i, x, w)).join("")}
+          ${originalControls.map((spec, i) => controlBacking(i, spec)).join("")}
           ${controls.map(actuatorMarkup).join("")}
           ${controls.map(plateMarkup).join("")}
         </g>
@@ -223,10 +316,10 @@ const Kesselhaus = (() => {
       ${rows}
       <g transform="translate(4 -58) scale(.9 .87)">
         <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"
-          transform="translate(0 2)" fill="#130d09" opacity=".8"/>
+          transform="translate(0 2.4)" fill="#120b07" opacity=".58" filter="url(#photo-feather-2)"/>
         <g clip-path="url(#photo-control-plaque)">
           ${slice([210, 208, 228, 50], [0, 0, 117, 31])}
-          <g mask="url(#photo-plaque-lettering)">${slice([245, 218, 37, 32], [30, 6, 56, 20])}</g>
+          <g mask="url(#photo-plaque-lettering)">${slice([242, 246, 152, 9], [20, 4, 78, 23])}</g>
         </g>
       </g>
       <text class="photo-plate-title" x="56.65" y="-40">${title}</text>
@@ -256,31 +349,47 @@ const Kesselhaus = (() => {
     }
   }
 
-  function controlBacking(id, center, width) {
-    const repairMask = `photo-clearance-${id}`;
-    return `<g transform="translate(${center-width/2} 83)">
-      <defs><mask id="${repairMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="111">
-        <rect width="${width}" height="111" rx="1" fill="url(#photo-steel-mask)"/>
-      </mask></defs>
-      <g mask="url(#${repairMask})">${slice([991, 83, 96, 111], [0, 0, width, 111])}</g>
+  function controlBacking(id, { cx, cy, rx, ry, left, right, topY = 83, h = 111 }) {
+    const padX = 24;
+    const w = (rx + padX) * 2;
+    const x0 = cx - w / 2;
+    const holeMask = `photo-clearance-${id}`;
+    const blendMask = `photo-lr-blend-${id}`;
+    return `<g transform="translate(${x0} ${topY})">
+      <defs>
+        <mask id="${holeMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+          <ellipse cx="${w / 2}" cy="${cy - topY}" rx="${rx + 4}" ry="${ry + 2}" fill="#fff" filter="url(#photo-feather-6)"/>
+        </mask>
+        <mask id="${blendMask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+          <rect width="${w}" height="${h}" fill="url(#photo-lr-crossfade)"/>
+        </mask>
+      </defs>
+      <g mask="url(#${holeMask})">
+        ${slice(left, [0, 0, w, h])}
+        <g mask="url(#${blendMask})">${slice(right, [0, 0, w, h])}</g>
+      </g>
     </g>`;
   }
 
   function actuatorMarkup({ id, center }) {
     const rotary = rotaryControls.has(id);
     const part = rotary ? `
-      <circle cy="3" r="${knobOuterRadius}" fill="#130d09" opacity=".8"/>
-      <g clip-path="url(#photo-rotary-disc)">
-        <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
+      <circle cy="3.5" r="${knobOuterRadius + 6}" fill="url(#photo-actuator-shadow)"/>
+      <g mask="url(#photo-rotary-mask)">
+        <g clip-path="url(#photo-rotary-disc)">
+          <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
+        </g>
       </g>
-      <circle r="46.75" fill="none" stroke="#291d14" stroke-width="1.5"/>
-      <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".43"/>
+      <circle r="46.4" fill="none" stroke="#291d14" stroke-opacity=".55" stroke-width="1.2"/>
+      <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".36"/>
     ` : `
-      <ellipse cx="${leverBaseOffsetX}" cy="3.5" rx="${leverBaseRadiusX}" ry="23" fill="#140b06" opacity=".77"/>
-      <ellipse rx="23" ry="23" fill="url(#photo-switch-well)"/>
-      <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
+      <ellipse cx="${leverBaseOffsetX}" cy="3.8" rx="${leverBaseRadiusX + 5}" ry="27.5" fill="url(#photo-actuator-shadow)"/>
+      <ellipse rx="22.4" ry="22.4" fill="url(#photo-switch-well)" opacity=".88"/>
+      <g mask="url(#photo-switch-socket-mask)">
+        <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
+      </g>
       <g class="photo-actuator photo-lever" id="photo-actuator-${id}">
-        <path d="M -6 2 L -1 -35 Q 6 -44 11 -34 L 8 4 Z" transform="translate(2 2)" fill="#160c05" opacity=".72"/>
+        <path d="M -6 2 L -1 -35 Q 6 -44 11 -34 L 8 4 Z" transform="translate(2 2.2)" fill="#140b05" opacity=".52" filter="url(#photo-feather-2)"/>
         <g clip-path="url(#photo-switch-shaft)">${slice([422, 96, 26, 52], [-12, -44, 26, 52])}</g>
       </g>
     `;
@@ -321,22 +430,31 @@ const Kesselhaus = (() => {
     const { x, y, rx, ry, window: readout, hub } = photo;
     const id = def.id;
     const shell = `photo-shell-${id}`;
+    const plaqueEraseMask = `photo-hw-plaque-${id}`;
     const instrument = [x - 190, 202, 380, 507];
     const inside = [x - rx * 160 / 115.2, y - ry * 160 / 115.2, rx * 320 / 115.2, ry * 320 / 115.2];
     const [dx, dy, dw, dh] = readout;
     const readoutInset = def.row === "hw" ? 1.5 : 3;
     const engraving = def.row === "hw" ?
       `<g>
-        ${slice([x - 81, 247, 158, 9], [x - 93, 218, 186, 36])}
+        <defs>
+          <mask id="${plaqueEraseMask}" maskUnits="userSpaceOnUse" x="${x - 86}" y="211" width="178" height="48">
+            <rect x="${x - 78}" y="215.5" width="160" height="37" rx="7" fill="#fff" filter="url(#photo-feather-3)"/>
+          </mask>
+        </defs>
+        <g mask="url(#${plaqueEraseMask})">${slice([x - 74, 245, 148, 5.5], [x - 84, 213, 172, 42])}</g>
         <text id="np-${id}" class="photo-engraving" x="${x}" y="242" text-anchor="middle" font-size="29"></text>
       </g>` : `<title id="np-${id}"></title>`;
     return `<g id="photo-meter-${id}">
-      <defs><clipPath id="${shell}">
-        <rect x="${x-123}" y="205" width="246" height="62" rx="8"/>
-        <ellipse cx="${x}" cy="${y}" rx="185" ry="178"/>
-        <rect x="${x-124}" y="610" width="248" height="96" rx="11"/>
-      </clipPath></defs>
-      <g class="photo-shell" clip-path="url(#${shell})">${slice(instrument)}</g>
+      <defs><mask id="${shell}" maskUnits="userSpaceOnUse" x="${x - 190}" y="202" width="380" height="507">
+        <g fill="#fff" filter="url(#photo-feather-4)">
+          <rect x="${x - 110}" y="208" width="220" height="53" rx="9"/>
+          <ellipse cx="${x}" cy="${y}" rx="171" ry="174"/>
+          <rect x="${x - 152}" y="${y - 156}" width="304" height="312" rx="54"/>
+          <rect x="${x - 111}" y="617" width="222" height="74" rx="10"/>
+        </g>
+      </mask></defs>
+      <g class="photo-shell" filter="url(#photo-shell-drop)"><g mask="url(#${shell})">${slice(instrument)}</g></g>
       ${engraving}
       <svg x="${inside[0]}" y="${inside[1]}" width="${inside[2]}" height="${inside[3]}"
        viewBox="0 0 320 320" preserveAspectRatio="none">
@@ -365,7 +483,7 @@ const Kesselhaus = (() => {
           </g>
         </g>
       </svg>
-      ${rect(readout, "url(#photo-digital-glass)", 4)}
+      <g filter="url(#photo-window-soft)">${rect(readout, "url(#photo-digital-glass)", 4)}</g>
       ${aperture([dx+4, dy+readoutInset, dw*.43, dh-2*readoutInset], `seg-cur-${id}`)}
       <path d="M${dx+dw*.47} ${dy+dh-7} l14 -22" stroke="#ad7142" stroke-width="1.5" opacity=".8"/>
       ${aperture([dx+dw*.56, dy+readoutInset, dw*.412, dh-2*readoutInset], `seg-max-${id}`)}
@@ -455,9 +573,18 @@ const Kesselhaus = (() => {
     const fieldHeight = jointY - top;
     const railSource = dual ? [206, manifoldY - 206] : [666, manifoldY - 666];
     const railX = 1394;
+    const fieldWidth = railX - 64;
+    const ironBackplate = dual
+      ? `<svg x="64" y="${top}" width="${fieldWidth}" height="${fieldHeight}" viewBox="0 0 ${fieldWidth} ${fieldHeight}" overflow="hidden"><use href="#kesselhaus-iron"/></svg>
+         ${rect([64, top, fieldWidth, 24], "url(#photo-field-top-fade)")}`
+      : `<g mask="url(#photo-six-extension-mask)">
+           <svg x="64" y="691" width="${fieldWidth}" height="${fieldHeight + 14}" viewBox="0 ${532 - fieldHeight - 14} ${fieldWidth} ${fieldHeight + 14}" overflow="hidden"><use href="#kesselhaus-iron"/></svg>
+         </g>`;
     return [
       slice([0, 0, width, top]),
-      rect([64, top, railX - 64, fieldHeight], "url(#photo-iron-tile)"),
+      ironBackplate,
+      rect([64, top, 22, fieldHeight], "url(#photo-field-left-fade)"),
+      rect([railX - 22, top, 22, fieldHeight], "url(#photo-field-right-fade)"),
       slice([0, railSource[0], 64, railSource[1]], [0, top, 64, fieldHeight]),
       slice([railX, railSource[0], 68, railSource[1]], [railX, top, 68, fieldHeight]),
       slice([1462, railSource[0], 74, railSource[1]], [1462, top, 74, fieldHeight]),
@@ -486,9 +613,10 @@ const Kesselhaus = (() => {
   }
 
   function sessionBacking(dual) {
-    return `${slice([457, 632, 162, 78], sessionWell)}
-      ${rect(sessionWell, "url(#photo-recess-shadow)", 3)}
-      ${dual ? `<path d="M313 867 v58" stroke="#271e17" stroke-width="2"/>
+    return `<svg x="132" y="842" width="366" height="116" viewBox="0 536 366 116" overflow="hidden">
+        <use href="#kesselhaus-iron"/>
+      </svg>
+      ${dual ? `<path d="M313 867 v58" stroke="#1e150f" stroke-opacity=".62" stroke-width="1.6"/>
         <text class="photo-session-label" id="photo-sessions-label-ep1" x="239" y="924"></text>
         <text class="photo-session-label" id="photo-sessions-label-ep2" x="388" y="924"></text>` : ""}`;
   }
@@ -507,8 +635,9 @@ const Kesselhaus = (() => {
         const installed = index < allowed;
         const on = index < running;
         return `<g class="photo-session-slot" data-slot="${index + 1}" transform="translate(${x} ${y})">
-          <ellipse cx="1" cy="2.8" rx="16.1" ry="16.3" fill="#100905" opacity=".8"/>
-          <g clip-path="url(#photo-session-lamp-window)" class="${installed && !on ? "photo-lamp-off" : ""}">
+          <ellipse cx=".8" cy="2.4" rx="17.2" ry="17.5" fill="url(#photo-slot-shadow)"/>
+          ${installed && on ? `<circle r="21" fill="url(#photo-green-spill)"/>` : ""}
+          <g mask="url(#photo-session-lamp-mask)" class="${installed && !on ? "photo-lamp-off" : ""}">
             ${slice(installed ? lit : socket, [-16.5, -17, 33, 34])}
           </g>
         </g>`;
