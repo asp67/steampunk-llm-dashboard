@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HEAVY INDUSTRIAL TELEMETRY CONSOLE // DUAL-ENDPOINT</title>
+<title>Kesselhaus · Vintage LLM Dashboard</title>
+<link rel="stylesheet" href="faceplate.css">
 <style>
   :root {
     --bg-wall: #191613;
@@ -43,291 +44,6 @@
     pointer-events: none;
     background: radial-gradient(circle at 50% 50%, transparent 63%, #0006 100%);
     z-index: 100;
-  }
-
-  /* Cast housing, slotted cooling plate, and mounting screws */
-  .chassis-outer {
-    position: relative;
-    isolation: isolate;
-    width: 100%;
-    max-width: 1152px;
-    padding: 10px 12px 12px;
-    border: 1px solid #1b1714;
-    border-radius: 17px;
-    background:
-      linear-gradient(120deg, #c0a18446, transparent 26%, #100b0940 68%, #b68b6220),
-      var(--cast-iron, linear-gradient(#51453d, #332c27));
-    box-shadow: 0 22px 65px #000b, inset 0 2px 2px #c2ac91a8, inset 0 -3px 4px #0f0b09,
-                inset 3px 0 5px #a8876770, inset -3px 0 5px #110c0a;
-  }
-  .chassis-screw {
-    position: absolute;
-    z-index: 3;
-    width: 18px;
-    height: 18px;
-    border: 1px solid #241a14;
-    border-radius: 50%;
-    background:
-      linear-gradient(135deg, transparent 44%, #1b140f 45% 54%, #aa947c 57%, transparent 62%),
-      radial-gradient(circle at 30% 25%, #ad9c84, #665749 53%, #221914 92%);
-    box-shadow: 1px 3px 4px #000a, 0 0 0 2px #2c221b80, inset 0 1px 0 #e8ceb140;
-  }
-  .chassis-screw:nth-child(1) { top: 8px; left: 10px; }
-  .chassis-screw:nth-child(2) { top: 8px; right: 10px; transform: rotate(65deg); }
-  .chassis-screw:nth-child(3) { bottom: 8px; left: 10px; transform: rotate(95deg); }
-  .chassis-screw:nth-child(4) { bottom: 8px; right: 10px; transform: rotate(15deg); }
-  .vent-bank {
-    height: 17px;
-    margin: 0 34px 5px;
-    background:
-      radial-gradient(ellipse 4px 8px at center, #0b0806 72%, #190f09 86%, transparent 100%) 0 0 / 16px 100% repeat-x,
-      radial-gradient(ellipse 5px 8px at center, #ae94746b 75%, transparent 100%) 0 2px / 16px 100% repeat-x;
-    opacity: .9;
-  }
-  .chassis-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 14px 8px;
-    border: 1px solid #1b1511;
-    border-radius: 8px;
-    background:
-      radial-gradient(ellipse at 34% 17%, #b0957819, transparent 59%),
-      linear-gradient(117deg, #0002, transparent 34%, #160e0866),
-      var(--cast-iron, #37312b);
-    box-shadow: inset 0 3px 11px #100c0ad4, inset 0 0 0 2px #88756355, 0 1px 1px #b6a48b70;
-    overflow: hidden;
-  }
-
-  /* =========================================================
-     SINGLE-ROW TOP HEADLINE + VINTAGE STEAMPUNK SWITCHGEAR
-     ========================================================= */
-  .hud-topbar {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 0 2px 4px;
-    padding: 4px 9px;
-    border-radius: 5px;
-    background-color: #1c2026;
-    background-size: 680px 460px;
-    border: 1.5px solid #0e1013;
-    box-shadow:
-      0 5px 12px rgba(0, 0, 0, 0.88),
-      inset 0 1px 0 rgba(235, 198, 140, 0.18),
-      inset 0 0 0 1px rgba(135, 86, 32, 0.28),
-      inset 0 -3px 10px rgba(0, 0, 0, 0.92);
-  }
-
-  .hud-left {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    flex: 1 1 auto;
-    gap: 8px;
-    padding: 3px 9px;
-    border-radius: 4px;
-    background:
-      radial-gradient(circle at 92% 16%, rgba(148, 74, 18, 0.34) 0%, transparent 45%),
-      linear-gradient(180deg, rgba(16, 19, 23, 0.88) 0%, rgba(9, 11, 14, 0.94) 100%);
-    border: 1px solid #453928;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 220, 160, 0.10);
-  }
-
-  .switchgear-deck {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* Riveted Cast-Iron & Stamped-Brass Switchgear Modules */
-  .ctrl-unit {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 3px 1px;
-    border-radius: 4px;
-    background-color: #21262d;
-    background-size: 680px 460px;
-    border: 1.5px solid #0d0f12;
-    box-shadow:
-      0 4px 9px rgba(0, 0, 0, 0.88),
-      inset 0 1px 0 rgba(235, 205, 150, 0.20),
-      inset 0 -2px 6px rgba(0, 0, 0, 0.9);
-  }
-  .ctrl-title {
-    position: relative;
-    width: calc(100% + 6px);
-    margin: 0 -3px 1px;
-    padding: 2px 10px 2px;
-    text-align: center;
-    font-family: "Courier New", "Cambria", serif;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 0.9px;
-    color: #140a02;
-    text-transform: uppercase;
-    line-height: 1.05;
-    text-shadow: 0 1px 0 rgba(245, 212, 148, 0.52);
-    border-radius: 2.5px 2.5px 0 0;
-    border-bottom: 1px solid #170e03;
-    background:
-      radial-gradient(circle at 6px 50%, #241606 0%, #241606 1.6px, rgba(245,215,155,0.4) 2.2px, transparent 3px),
-      radial-gradient(circle at calc(100% - 6px) 50%, #241606 0%, #241606 1.6px, rgba(245,215,155,0.4) 2.2px, transparent 3px),
-      repeating-linear-gradient(-18deg, transparent 0px, transparent 9px, rgba(20, 10, 0, 0.18) 10px, transparent 11px),
-      linear-gradient(180deg, #bf934c 0%, #8f6524 34%, #5e4014 72%, #3d280a 100%);
-    box-shadow: inset 0 1px 0 rgba(250, 224, 168, 0.48), 0 1px 3px rgba(0, 0, 0, 0.8);
-  }
-  .ctrl-svg {
-    display: block;
-    overflow: visible;
-    cursor: pointer;
-  }
-
-  /* Smooth mechanical detent rotation for Bakelite chicken-head pointers */
-  .knob-rotor {
-    transition: transform 0.18s cubic-bezier(0.22, 1.28, 0.36, 1);
-  }
-  .knob-pos-lbl {
-    font-family: "Cambria", "Book Antiqua", Georgia, serif;
-    font-size: 9px;
-    font-weight: 800;
-    fill: #b5a58b;
-    cursor: pointer;
-    transition: fill 0.15s ease, opacity 0.15s ease;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.95));
-  }
-  .knob-pos-lbl:hover {
-    fill: #fff0cf;
-  }
-  .knob-pos-lbl.active {
-    fill: #ffd26e;
-  }
-  .knob-pos-lbl.disabled {
-    opacity: 0.24;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-  /* Miniature Brass-Bezel Amber Filament Jewel Lamps */
-  .knob-pip {
-    fill: #2e1907;
-    stroke: #8c672e;
-    stroke-width: 1.05;
-    transition: fill 0.15s ease, stroke 0.15s ease;
-  }
-  .knob-pip.active {
-    fill: #ffb52e;
-    stroke: #ffeab3;
-    filter: drop-shadow(0 0 4.5px #ff8400) drop-shadow(0 0 2px #ffd27d);
-  }
-  .knob-pip.disabled {
-    opacity: 0.22;
-  }
-
-  /* Momentary Oxblood Plunger & Setup Push-Button */
-  .plunger-cap {
-    transition: transform 0.08s ease;
-    transform-origin: 28px 21px;
-  }
-  #ctrl-reset-max:active .plunger-cap,
-  #ctrl-open-cfg:active .plunger-cap {
-    transform: scale(0.91) translateY(1.3px);
-  }
-
-  .status-module {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .led-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .led-pip {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2.5px solid #4a453d;
-    background: radial-gradient(circle at 35% 35%, #595248, #1c1915);
-    box-shadow: 0 1px 4px #000, inset 0 1px 2px rgba(255,255,255,0.35);
-    transition: background 0.15s, box-shadow 0.15s;
-    flex-shrink: 0;
-  }
-  .led-pip.ok {
-    background: radial-gradient(circle at 35% 35%, #ffeeb5 0%, #f59b1b 55%, #613200 100%);
-    box-shadow: 0 0 10px rgba(255, 162, 28, 0.82), inset 0 1px 2px #fff;
-  }
-  .led-pip.gen {
-    background: radial-gradient(circle at 35% 35%, #ffd6b8 0%, #ff4514 55%, #660d00 100%);
-    box-shadow: 0 0 14px rgba(255, 68, 20, 0.95), inset 0 1px 2px #fff;
-  }
-  .led-pip.read {
-    background: radial-gradient(circle at 35% 35%, #fff5c0 0%, #ffb700 55%, #5c3800 100%);
-    box-shadow: 0 0 12px rgba(255, 185, 0, 0.88), inset 0 1px 2px #fff;
-  }
-  .led-pip.sim {
-    background: radial-gradient(circle at 35% 35%, #ffe6b3 0%, #e67e17 55%, #4d2200 100%);
-    box-shadow: 0 0 10px rgba(230, 126, 23, 0.8), inset 0 1px 2px #fff;
-  }
-  .led-pip.err {
-    background: radial-gradient(circle at 35% 35%, #ff9b85 0%, #b81d08 65%, #3d0600 100%);
-    box-shadow: 0 0 8px rgba(184, 29, 8, 0.75);
-  }
-
-  .hz-pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #241c14;
-    border: 1.5px solid #574a3b;
-    transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
-    flex-shrink: 0;
-  }
-  .hz-pulse.flash {
-    background: #ffb838;
-    box-shadow: 0 0 8px #ff9900, 0 0 14px #ff6600;
-    transform: scale(1.2);
-  }
-
-  .hud-title {
-    font-family: "Cambria", "Palatino Linotype", Georgia, serif;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.9px;
-    color: #e8d8b9;
-    text-transform: uppercase;
-    text-shadow: 0 2px 3px #000;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hud-sub {
-    font-family: "Courier New", Consolas, monospace;
-    font-size: 9.5px;
-    line-height: 1.22;
-    color: #9ba1a8;
-    letter-spacing: 0.15px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hud-sub strong {
-    color: #f0b254;
-    font-weight: 700;
   }
 
   /* Tactile Cast-Iron Push Switches */
@@ -420,86 +136,6 @@
     border-radius: 3px;
     border: 1px solid rgba(195, 130, 42, 0.4);
   }
-
-  /* =========================================================
-     INSTRUMENT BAY & VIEW-MODE VISIBILITY / GRID RULES
-     ========================================================= */
-  .instrument-bay {
-    display: grid;
-    gap: 12px;
-    min-width: 0;
-  }
-  .endpoint-bank { min-width: 0; }
-  .bay-divider {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    margin: 1px 0 6px;
-  }
-  .bay-divider::before, .bay-divider::after {
-    content: "";
-    flex: 1;
-    height: 2px;
-    background: linear-gradient(#8d6a53a0,#241a14);
-    box-shadow: 0 1px 1px #130e0a;
-  }
-  .bay-plaque {
-    min-width: 0;
-    padding: 4px 9px;
-    color: #dec6a8;
-    border: 1px solid #584732;
-    border-radius: 2px;
-    background: linear-gradient(#3b3128,#272019);
-    font: 700 10px/1.1 Consolas, monospace;
-    letter-spacing: .045em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .gauge-row {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    align-items: start;
-    gap: 8px;
-  }
-  .hardware-gauges {
-    margin-top: 6px;
-    padding: 5px 0 2px;
-    box-shadow: inset 0 1px 2px #120e0acc;
-    border-top: 1px solid #a68a622e;
-    background: linear-gradient(#1b15134f,transparent 65%);
-  }
-  body:is([data-view="3"],[data-view="dual6"]) .hardware-gauges,
-  body[data-target="ep1"]:is([data-view="3"],[data-view="6"]) :is(.bank-ep2,.sessions-ep2),
-  body[data-target="ep2"]:is([data-view="3"],[data-view="6"]) :is(.bank-ep1,.sessions-ep1) { display: none; }
-
-  @media (min-width: 830px) {
-    body:is([data-view="all12"],[data-view="dual6"]) .instrument-bay {
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 14px;
-    }
-  }
-
-  /* Session sockets are mounted in the lower instrument strip. */
-  .session-lamp-rack {
-    display: grid;
-    justify-items: center;
-    gap: 3px;
-    min-width: 0;
-  }
-  .sessions-plaque {
-    width: 100%;
-    padding: 3px 5px;
-    text-align: center;
-    color: #e6d1b3;
-    font: 600 10px/1.1 Consolas, monospace;
-    letter-spacing: .07em;
-    overflow-wrap: anywhere;
-    border-bottom: 1px solid #735b42;
-  }
-  .sess-lamps-row { width: min(100%, 192px); }
-  .sess-matrix-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
   /* =========================================================
      FULL-BOARD VINTAGE STEAMPUNK CONFIGURATION PAGE OVERLAY
@@ -727,260 +363,6 @@
   .cfg-test-res.ok { color: #5dff93; }
   .cfg-test-res.err { color: #ff7c63; }
 
-  /* Removable instruments on a continuous iron plate */
-  .instrument-pod {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-    padding: 1px 0 3px;
-  }
-  .nameplate {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: min(100%, 198px);
-    min-height: 28px;
-    padding: 3px 18px;
-    border: 1px solid #352719;
-    border-radius: 3px;
-    background:
-      radial-gradient(ellipse at 10% 27%, #d2b07c64, transparent 63%),
-      radial-gradient(ellipse at 90% 86%, #3b241375, transparent 55%),
-      linear-gradient(135deg, #b7986a70, #7860468c 56%, #aa8f6866),
-      var(--cast-iron, #867153);
-    box-shadow: inset 0 1px 0 #f1d2a098, inset 0 -2px 2px #523b26, 1px 4px 5px #130b07bb;
-  }
-  .nameplate-text {
-    min-width: 0;
-    color: #21160d;
-    font: bold clamp(11px, 1.65vw, 19px)/1 Cambria, Georgia, serif;
-    letter-spacing: .1em;
-    text-align: center;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-    text-shadow: 0 1px 0 #eed1a18c;
-  }
-  .rivet {
-    position: absolute;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    border: 1px solid #302217;
-    border-radius: 50%;
-    transform: translateY(-50%) rotate(var(--r, 25deg));
-    background: radial-gradient(circle at 35% 20%, #baa382, #67523a 55%, #2c2016 93%);
-    box-shadow: 0 1px 2px #100a07a6;
-  }
-  .rivet::before {
-    content: "";
-    position: absolute;
-    inset: 42% 12%;
-    background: #23170f;
-    box-shadow: 0 1px 0 #cbb28c60;
-  }
-  .rivet.left { left: 5px; }
-  .rivet.right { right: 5px; }
-  .dial-stage { width: min(100%, 270px); margin: -1px 0 -4px; }
-  body[data-view="3"] .dial-stage { width: min(100%, 298px); }
-  .dial-stage svg { display: block; width: 100%; overflow: visible; }
-  body[data-view="6"] .primary-gauges .dial-stage {
-    width: min(100%, clamp(192px, calc(100dvh - 594px), 250px));
-  }
-  .hardware-gauges .dial-stage { width: min(79%, 153px); }
-  body[data-view="6"] .hardware-gauges .dial-stage {
-    width: min(79%, clamp(117px, calc(23dvh - 64px), 153px));
-  }
-  .hardware-gauges .nameplate { width: min(100%, 151px); min-height: 21px; }
-  .hardware-gauges .nameplate-text { font-size: clamp(9px, 1.3vw, 13px); }
-
-  @media (min-width: 830px) {
-    body:is([data-view="all12"],[data-view="dual6"]) .dial-stage { width: min(100%, 182px); }
-    body[data-view="all12"] .hardware-gauges .dial-stage { width: min(82%, 126px); }
-  }
-
-  .readout-frame {
-    position: relative;
-    width: min(100%, 198px);
-    margin-top: 0;
-    padding: 3px 13px 4px;
-    border: 1px solid #211711;
-    border-radius: 5px;
-    background: linear-gradient(135deg, #b08d6555, #08060444 54%), var(--cast-iron, #544333);
-    box-shadow: inset 0 1px 1px #d2ae8266, inset 0 -2px 2px #110c08, 1px 4px 6px #180e09c0;
-  }
-  .hardware-gauges .readout-frame { width: min(100%, 151px); }
-  .readout-window {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 1px;
-    padding: 3px;
-    border: 1px solid #382519;
-    background: linear-gradient(#26160d, #120b07 74%, #2f1e12);
-    border-radius: 3px;
-    box-shadow: inset 0 2px 5px #080501;
-  }
-  .readout-cell { min-width: 0; padding: 1px 3px; }
-  .readout-cell + .readout-cell { border-left: 1px solid #6b422d70; }
-  .readout-label {
-    margin-bottom: 1px;
-    text-align: right;
-    color: #c4a683;
-    font: 700 9px/1 Consolas, monospace;
-  }
-  .seven-seg-box { height: 21px; }
-  .seven-seg-box svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .hardware-gauges .seven-seg-box { height: 16px; }
-
-  /* Copper manifold and the unified lower telemetry strip */
-  .copper-manifold {
-    position: relative;
-    height: 16px;
-    margin: 1px 3px 0;
-    border-right: 1px solid #764527;
-    border-radius: 0 0 14px 5px;
-  }
-  .copper-manifold::before {
-    content: "";
-    position: absolute;
-    inset: 4px 0;
-    border-radius: 5px;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 100px, #2e1b14a0 102px 103px, #d2a47c85 104px 105px, transparent 107px 142px),
-      linear-gradient(#3b2116, #a76843 22%, #d2976f 33%, #9d5a39 49%, #6b3b29 70%, #25150f);
-    box-shadow: 0 3px 4px #140b07;
-  }
-  .pipe-clamp {
-    position: absolute;
-    width: 17px;
-    height: 16px;
-    border: 1px solid #352215;
-    border-radius: 3px;
-    background: linear-gradient(100deg,#665344,#a98e6e 30%,#735743 66%,#312419);
-    box-shadow: 1px 2px 2px #160d09;
-  }
-  .pipe-clamp:nth-child(1) { left: 12%; }
-  .pipe-clamp:nth-child(2) { left: 48%; }
-  .pipe-clamp:nth-child(3) { right: 12%; }
-
-  .telemetry-strip {
-    display: grid;
-    grid-template-columns: minmax(138px,.95fr) minmax(180px,1.35fr) minmax(277px,1.6fr);
-    gap: 6px;
-    min-width: 0;
-    padding: 6px;
-    border: 1px solid #261d15;
-    border-radius: 6px;
-    background: linear-gradient(180deg,#b8946825, #100a0877), var(--cast-iron, #3c332a);
-    box-shadow: inset 0 1px 1px #b69a7775, inset 0 -2px 3px #100a07, 0 3px 6px #130c08b3;
-  }
-  .session-bank, .scope-panel, .strip-metrics {
-    min-width: 0;
-    border: 1px solid #20150f;
-    border-radius: 4px;
-    background: #29211b;
-    box-shadow: 0 1px 0 #9c80685c, inset 0 2px 6px #1009069c;
-  }
-  .session-bank { display: grid; align-content: center; gap: 6px; padding: 4px 7px; }
-  body:is([data-view="all12"],[data-view="dual6"]) .session-bank {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-  .scope-panel { display: flex; flex-direction: column; padding: 4px; }
-  .scope-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 3px 5px;
-    padding: 3px 5px;
-    color: #e0c3a0;
-    font: 700 10px/1.2 Consolas, monospace;
-  }
-  .scope-legend { display: flex; gap: 5px; font-size: 9px; }
-  .scope-legend .leg-red { color: #ff8865; }
-  .scope-legend .leg-amb { color: #edbe75; }
-  .scope-box {
-    flex: 1;
-    min-height: 47px;
-    position: relative;
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid #725738;
-    background: radial-gradient(ellipse at 54% 46%, #23221a, #14110c 70%, #100c08);
-    box-shadow: inset 0 2px 9px #0a0704;
-  }
-  .scope-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .strip-metrics {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    grid-auto-rows: 1fr;
-    gap: 3px;
-    padding: 4px;
-  }
-  .mini-stat {
-    min-width: 0;
-    padding: 3px 4px;
-    border-radius: 2px;
-    border: 1px solid #71513685;
-    background: linear-gradient(165deg,#2c1a0e,#170d07);
-    box-shadow: inset 0 1px 3px #100905;
-  }
-  .mini-stat .ms-k {
-    color: #d3b99a;
-    font: 700 9px/1.12 Consolas, monospace;
-    overflow-wrap: anywhere;
-  }
-  .mini-stat .ms-v {
-    margin-top: 3px;
-    color: #ffbf78;
-    font: bold 12px/1.1 Consolas, monospace;
-    text-shadow: 0 0 5px #b65b29a0;
-    overflow-wrap: anywhere;
-  }
-
-  .hud-topbar { border-color: #3a2a20; }
-  .hud-left {
-    background: linear-gradient(125deg,#2e211ab0,#160f0c);
-    border-color: #60503a;
-  }
-  .ctrl-title {
-    background: linear-gradient(#a78b63,#927653 55%,#7a5e3d);
-    box-shadow: inset 0 1px #d9b786a0;
-    font-size: 9px;
-  }
-
-  @media (max-width: 880px) {
-    .telemetry-strip { grid-template-columns: minmax(135px,.85fr) minmax(180px,1.55fr); }
-    .strip-metrics { grid-column: 1 / -1; grid-template-columns: repeat(6,minmax(0,1fr)); }
-  }
-  @media (max-width: 760px) {
-    .hud-topbar, .switchgear-deck { flex-wrap: wrap; }
-    .switchgear-deck { flex-shrink: 1; }
-    .cfg-topbar, .cfg-actions { flex-wrap: wrap; }
-    .cfg-agent-banner, .cfg-slots-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 520px) {
-    body:is([data-view="all12"],[data-view="dual6"]) .session-bank { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 480px) {
-    html, body { padding-inline: 3px; }
-    .chassis-outer { padding-inline: 6px; }
-    .chassis-panel { padding-inline: 6px; }
-    .bay-plaque { font-size: 9px; }
-    .gauge-row { gap: 4px; }
-    .hardware-gauges { padding-inline: 2px; }
-    .nameplate { min-height: 21px; padding-inline: 12px; }
-    .nameplate-text { letter-spacing: .03em; }
-    .rivet { width: 6px; height: 6px; }
-    .rivet.left { left: 3px; }
-    .rivet.right { right: 3px; }
-    .readout-frame { padding-inline: 7px; }
-    .readout-label { font-size: 7px; }
-    .readout-cell { padding-inline: 1px; }
-    .telemetry-strip { grid-template-columns: minmax(100px,.8fr) minmax(0,1.2fr); }
-    .strip-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  }
-
 </style>
 </head>
 <body data-view="6" data-target="ep1">
@@ -988,96 +370,6 @@
 <!-- Shared SVG Definitions -->
 <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
   <defs>
-    <linearGradient id="castFlange" x1="13%" y1="8%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#aa9677"/>
-      <stop offset="25%" stop-color="#756751"/>
-      <stop offset="54%" stop-color="#55483a"/>
-      <stop offset="75%" stop-color="#776347"/>
-      <stop offset="100%" stop-color="#382d23"/>
-    </linearGradient>
-
-    <linearGradient id="machinedBrass" x1="17%" y1="4%" x2="82%" y2="98%">
-      <stop offset="0%" stop-color="#f0d7a4"/>
-      <stop offset="9%" stop-color="#8d713f"/>
-      <stop offset="23%" stop-color="#bf9c65"/>
-      <stop offset="43%" stop-color="#705436"/>
-      <stop offset="58%" stop-color="#403023"/>
-      <stop offset="76%" stop-color="#ac8a56"/>
-      <stop offset="91%" stop-color="#7b5b39"/>
-      <stop offset="100%" stop-color="#3d2c20"/>
-    </linearGradient>
-
-    <linearGradient id="brassSeat" x1="6%" y1="4%" x2="94%" y2="96%">
-      <stop offset="0%" stop-color="#51402d"/>
-      <stop offset="42%" stop-color="#9b7a4b"/>
-      <stop offset="72%" stop-color="#e4c997"/>
-      <stop offset="100%" stop-color="#664b2e"/>
-    </linearGradient>
-
-    <radialGradient id="enamelDial" cx="47%" cy="43%" r="62%" fx="40%" fy="32%">
-      <stop offset="0%" stop-color="#f2e7cb"/>
-      <stop offset="56%" stop-color="#e3d3b3"/>
-      <stop offset="85%" stop-color="#c5ad84"/>
-      <stop offset="100%" stop-color="#988060"/>
-    </radialGradient>
-
-    <filter id="castGrain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency=".91" numOctaves="3" seed="41" result="grit"/>
-      <feColorMatrix in="grit" type="matrix" values="0 0 0 0 .11 0 0 0 0 .07 0 0 0 0 .045 1.2 0 0 0 -.31" result="flecks"/>
-      <feComposite in="flecks" in2="SourceGraphic" operator="atop"/>
-    </filter>
-
-    <radialGradient id="arborGrease" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="rgba(28, 15, 4, 0.25)"/>
-      <stop offset="48%" stop-color="rgba(58, 32, 8, 0.11)"/>
-      <stop offset="100%" stop-color="rgba(58, 32, 8, 0)"/>
-    </radialGradient>
-
-    <radialGradient id="hubIron" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#7c828a"/>
-      <stop offset="45%" stop-color="#32373d"/>
-      <stop offset="85%" stop-color="#14171a"/>
-      <stop offset="100%" stop-color="#090b0d"/>
-    </radialGradient>
-    <radialGradient id="hubBrass" cx="35%" cy="30%" r="65%">
-      <stop offset="0%" stop-color="#d4a656"/>
-      <stop offset="55%" stop-color="#78521a"/>
-      <stop offset="100%" stop-color="#291905"/>
-    </radialGradient>
-
-    <!-- Vintage Steampunk Bakelite, Brass Escutcheon & Oxblood Enamel Gradients -->
-    <linearGradient id="bakelitePointer" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#4d3929"/>
-      <stop offset="35%" stop-color="#261b13"/>
-      <stop offset="78%" stop-color="#120c08"/>
-      <stop offset="100%" stop-color="#2b1e15"/>
-    </linearGradient>
-    <linearGradient id="brassEscutcheon" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#c4964b"/>
-      <stop offset="42%" stop-color="#855d20"/>
-      <stop offset="78%" stop-color="#4f350e"/>
-      <stop offset="100%" stop-color="#2e1d06"/>
-    </linearGradient>
-    <radialGradient id="oxbloodPlunger" cx="36%" cy="30%" r="68%">
-      <stop offset="0%" stop-color="#ea5c42"/>
-      <stop offset="34%" stop-color="#a82212"/>
-      <stop offset="74%" stop-color="#5c0d05"/>
-      <stop offset="100%" stop-color="#260401"/>
-    </radialGradient>
-    <linearGradient id="brassBatShaft" x1="0%" y1="50%" x2="100%" y2="50%">
-      <stop offset="0%" stop-color="#2e1d06"/>
-      <stop offset="32%" stop-color="#ebcb83"/>
-      <stop offset="62%" stop-color="#9e7129"/>
-      <stop offset="100%" stop-color="#241504"/>
-    </linearGradient>
-
-    <radialGradient id="ironBolt" cx="35%" cy="30%" r="68%">
-      <stop offset="0%" stop-color="#9ca3ab"/>
-      <stop offset="48%" stop-color="#484f57"/>
-      <stop offset="88%" stop-color="#1b1f24"/>
-      <stop offset="100%" stop-color="#0d0f12"/>
-    </radialGradient>
-
     <radialGradient id="bulbSocket" cx="35%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#8c6830"/>
       <stop offset="55%" stop-color="#3d2b10"/>
@@ -1101,240 +393,11 @@
       <stop offset="100%" stop-color="rgba(255, 60, 0, 0)"/>
     </radialGradient>
 
-    <!-- In-Gauge-Style Green Filament Session Lamp & Metal Knockout Blanking Disk Gradients -->
-    <radialGradient id="sessBulbOffGlass" cx="38%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#2a6b3f"/>
-      <stop offset="55%" stop-color="#0d2e18"/>
-      <stop offset="100%" stop-color="#041208"/>
-    </radialGradient>
-    <radialGradient id="sessBulbOnGlass" cx="45%" cy="42%" r="60%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="28%" stop-color="#b8ffd0"/>
-      <stop offset="68%" stop-color="#14dc58"/>
-      <stop offset="100%" stop-color="#056e26"/>
-    </radialGradient>
-    <radialGradient id="sessBulbAmbientSpill" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="rgba(42, 255, 115, 0.82)"/>
-      <stop offset="40%" stop-color="rgba(22, 215, 88, 0.38)"/>
-      <stop offset="75%" stop-color="rgba(12, 180, 68, 0.12)"/>
-      <stop offset="100%" stop-color="rgba(10, 160, 55, 0)"/>
-    </radialGradient>
-    <radialGradient id="blankingDiskMetal" cx="34%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#7c848e"/>
-      <stop offset="44%" stop-color="#3c4249"/>
-      <stop offset="82%" stop-color="#1e2227"/>
-      <stop offset="100%" stop-color="#0e1114"/>
-    </radialGradient>
-
-    <!-- Simple Classic Spherical Convex Glass Reflection -->
-    <linearGradient id="sphericalGlassCrescent" x1="18%" y1="18%" x2="55%" y2="55%">
-      <stop offset="0%" stop-color="rgba(255, 254, 248, 0.42)"/>
-      <stop offset="55%" stop-color="rgba(255, 252, 242, 0.16)"/>
-      <stop offset="100%" stop-color="rgba(255, 250, 238, 0.02)"/>
-    </linearGradient>
-
-    <filter id="bezelShadow" x="-20%" y="-20%" width="140%" height="145%">
-      <feDropShadow dx="0" dy="9" stdDeviation="7.5" flood-color="#030405" flood-opacity="0.94"/>
-    </filter>
-
-    <filter id="needleShadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="2.4" dy="4.5" stdDeviation="2.3" flood-color="#1a0d02" flood-opacity="0.58"/>
-    </filter>
-
-    <filter id="redNeedleGlow" x="-35%" y="-35%" width="170%" height="170%">
-      <feDropShadow dx="2.0" dy="4.0" stdDeviation="2.1" flood-color="#1a0902" flood-opacity="0.62"/>
-      <feDropShadow dx="0" dy="0" stdDeviation="1.6" flood-color="#b51606" flood-opacity="0.28"/>
-    </filter>
-
-    <filter id="dialGrimeFilter" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="4" seed="11" result="blotch"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 0.28  0 0 0 0 0.14  0 0 0 0 0.03  0 0 0 0.24 -0.05" in="blotch" result="grime"/>
-      <feComposite in="grime" in2="SourceGraphic" operator="atop"/>
-    </filter>
   </defs>
 </svg>
 
 <div class="chassis-outer">
-  <span class="chassis-screw" aria-hidden="true"></span>
-  <span class="chassis-screw" aria-hidden="true"></span>
-  <span class="chassis-screw" aria-hidden="true"></span>
-  <span class="chassis-screw" aria-hidden="true"></span>
-  <div class="vent-bank" aria-hidden="true"></div>
   <div class="chassis-panel">
-    <!-- SINGLE-ROW TOP HEADLINE + SWITCHGEAR CONTROL BAR -->
-    <header class="hud-topbar">
-      <div class="hud-left">
-        <div class="status-module">
-          <div class="led-stack">
-            <div id="conn-led" class="led-pip"></div>
-            <div id="hz-led" class="hz-pulse" title="1 Hz Telemetry Sample Pulse"></div>
-          </div>
-          <div style="min-width:0; flex:1 1 auto;">
-            <div class="hud-title" id="hud-server-title">INFERENCE ENGINE TELEMETRY</div>
-            <div class="hud-sub" id="hud-model-sub">PROBING TELEMETRY...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- VINTAGE BRASS, BAKELITE & OXBLOOD STEAMPUNK SWITCHGEAR DECK -->
-      <div class="switchgear-deck">
-        <!-- 1. ROTARY SELECTOR: SOURCE (SLOT 1 / SLOT 2 / BOTH) -->
-        <div class="ctrl-unit" title="Select Telemetry Source: Left = Slot 1 · Center = Slot 2 · Right = BOTH">
-          <div class="ctrl-title">SOURCE</div>
-          <svg id="knob-source" class="ctrl-svg" width="118" height="39" viewBox="0 0 118 39">
-            <!-- Etched Tarnished-Brass Selector Arc -->
-            <path d="M 41.5 22 A 18 18 0 0 1 76.5 22" fill="none" stroke="rgba(196, 150, 75, 0.42)" stroke-width="1.3"/>
-            <line x1="38.5" y1="19.5" x2="43.5" y2="22.5" stroke="#a67c3b" stroke-width="1.4"/>
-            <line x1="59"   y1="10.5" x2="59"   y2="15"   stroke="#a67c3b" stroke-width="1.4"/>
-            <line x1="79.5" y1="19.5" x2="74.5" y2="22.5" stroke="#a67c3b" stroke-width="1.4"/>
-            <!-- Brass-Collared Amber Jewel Lamps -->
-            <circle id="pip-src-ep1"  class="knob-pip" cx="33" cy="16.5" r="2.3"/>
-            <circle id="pip-src-ep2"  class="knob-pip" cx="59" cy="6.5"  r="2.3"/>
-            <circle id="pip-src-both" class="knob-pip" cx="85" cy="16.5" r="2.3"/>
-            <text id="lbl-src-ep1"  class="knob-pos-lbl" data-val="ep1"  x="26.5" y="19.5" text-anchor="end">SLOT1</text>
-            <text id="lbl-src-ep2"  class="knob-pos-lbl" data-val="ep2"  x="52.5" y="9"    text-anchor="end">SLOT2</text>
-            <text id="lbl-src-both" class="knob-pos-lbl" data-val="both" x="91.5" y="19.5" text-anchor="start">BOTH</text>
-            <!-- Fluted Brass Skirt + Tapered Bakelite Chicken-Head Pointer -->
-            <g id="body-src" transform="translate(59, 26.5)" style="cursor:pointer;">
-              <circle cx="0" cy="1.6" r="11.8" fill="rgba(0,0,0,0.88)"/>
-              <circle cx="0" cy="0" r="11.2" fill="url(#wornBrassInner)" stroke="#120b03" stroke-width="1.1"/>
-              <circle cx="0" cy="0" r="10.3" fill="none" stroke="#241606" stroke-width="1.8" stroke-dasharray="2.1 1.6"/>
-              <circle cx="0" cy="0" r="8.8" fill="#14110e" stroke="rgba(240, 200, 130, 0.25)" stroke-width="0.7"/>
-              <g id="rotor-source" class="knob-rotor">
-                <polygon points="-3.6,8.8 -4.3,0.5 -1.9,-11.8 0,-13.2 1.9,-11.8 4.3,0.5 3.6,8.8" fill="url(#bakelitePointer)" stroke="#090604" stroke-width="0.9"/>
-                <polygon points="-0.95,-2.5 0,-12.0 0.95,-2.5" fill="#ffe3a1"/>
-              </g>
-              <circle cx="0" cy="0" r="3.0" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.8"/>
-              <line x1="-2.0" y1="-0.8" x2="2.0" y2="0.8" stroke="#211404" stroke-width="0.9"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 2. ROTARY SELECTOR: DIALS (3 / 6 / [12 when BOTH]) -->
-        <div class="ctrl-unit" title="Dial Count: 3 or 6 Dials (12-Dial Master Grid unlocks when SOURCE is set to BOTH)">
-          <div class="ctrl-title">DIALS</div>
-          <svg id="knob-dials" class="ctrl-svg" width="92" height="39" viewBox="0 0 92 39">
-            <path d="M 28.5 22 A 18 18 0 0 1 63.5 22" fill="none" stroke="rgba(196, 150, 75, 0.42)" stroke-width="1.3"/>
-            <line x1="27" y1="19.5" x2="32" y2="22.5" stroke="#a67c3b" stroke-width="1.4"/>
-            <line x1="46" y1="10.5" x2="46" y2="15"   stroke="#a67c3b" stroke-width="1.4"/>
-            <line x1="65" y1="19.5" x2="60" y2="22.5" stroke="#a67c3b" stroke-width="1.4"/>
-            <circle id="pip-dial-3"  class="knob-pip" cx="21" cy="16.5" r="2.3"/>
-            <circle id="pip-dial-6"  class="knob-pip" cx="46" cy="6.5"  r="2.3"/>
-            <circle id="pip-dial-12" class="knob-pip" cx="71" cy="16.5" r="2.3"/>
-            <text id="lbl-dial-3"  class="knob-pos-lbl" data-val="3"  x="14.5" y="19.5" text-anchor="end">3</text>
-            <text id="lbl-dial-6"  class="knob-pos-lbl" data-val="6"  x="39.5" y="9"    text-anchor="end">6</text>
-            <text id="lbl-dial-12" class="knob-pos-lbl" data-val="12" x="77.5" y="19.5" text-anchor="start">12</text>
-            <g id="body-dials" transform="translate(46, 26.5)" style="cursor:pointer;">
-              <circle cx="0" cy="1.6" r="11.8" fill="rgba(0,0,0,0.88)"/>
-              <circle cx="0" cy="0" r="11.2" fill="url(#wornBrassInner)" stroke="#120b03" stroke-width="1.1"/>
-              <circle cx="0" cy="0" r="10.3" fill="none" stroke="#241606" stroke-width="1.8" stroke-dasharray="2.1 1.6"/>
-              <circle cx="0" cy="0" r="8.8" fill="#14110e" stroke="rgba(240, 200, 130, 0.25)" stroke-width="0.7"/>
-              <g id="rotor-dials" class="knob-rotor">
-                <polygon points="-3.6,8.8 -4.3,0.5 -1.9,-11.8 0,-13.2 1.9,-11.8 4.3,0.5 3.6,8.8" fill="url(#bakelitePointer)" stroke="#090604" stroke-width="0.9"/>
-                <polygon points="-0.95,-2.5 0,-12.0 0.95,-2.5" fill="#ffe3a1"/>
-              </g>
-              <circle cx="0" cy="0" r="3.0" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.8"/>
-              <line x1="-1.8" y1="-1.1" x2="1.8" y2="1.1" stroke="#211404" stroke-width="0.9"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 3. RIVETED BRASS ESCUTCHEON & BAT-HANDLE TOGGLE: IDLE ZERO -->
-        <div class="ctrl-unit" title="Flip Switch — IDLE ZERO: Down (OFF) = Hold Last Speed on Idle · Up (ON) = Drop Needles to Zero on Idle">
-          <div class="ctrl-title">IDLE ZERO</div>
-          <svg id="ctrl-idle-flip" class="ctrl-svg" width="74" height="39" viewBox="0 0 74 39">
-            <!-- Riveted Brass Toggle Escutcheon Plate -->
-            <rect x="25" y="3.5" width="22" height="32" rx="2.5" fill="url(#brassEscutcheon)" stroke="#170e03" stroke-width="1"/>
-            <circle cx="36" cy="6.8"  r="1.6" fill="url(#ironBolt)" stroke="#120b03" stroke-width="0.5"/>
-            <circle cx="36" cy="32.2" r="1.6" fill="url(#ironBolt)" stroke="#120b03" stroke-width="0.5"/>
-            <!-- Amber Indicator Lamp + Stamped Labels -->
-            <circle cx="13.5" cy="19.5" r="3.8" fill="url(#bulbSocket)" stroke="#140c02" stroke-width="0.8"/>
-            <circle id="pip-idle" class="knob-pip" cx="13.5" cy="19.5" r="2.4"/>
-            <text id="lbl-idle-on"  class="knob-pos-lbl" x="51" y="12" text-anchor="start">ON</text>
-            <text id="lbl-idle-off" class="knob-pos-lbl active" x="51" y="34.5" text-anchor="start">OFF</text>
-            <!-- Hexagonal Brass Locknut & Dark Bushing -->
-            <polygon points="36,11 44.5,15.5 44.5,24 36,28.5 27.5,24 27.5,15.5" fill="url(#wornBrassInner)" stroke="#140c02" stroke-width="1.0"/>
-            <circle cx="36" cy="19.8" r="5.6" fill="#120d08" stroke="#8a6429" stroke-width="0.9"/>
-            <!-- Turned-Brass Bat-Handle Lever -->
-            <g id="idle-lever-down">
-              <ellipse cx="36" cy="35" rx="4.8" ry="2.2" fill="rgba(0,0,0,0.8)"/>
-              <polygon points="33.8,19.8 38.2,19.8 40.3,33 31.7,33" fill="url(#brassBatShaft)" stroke="#1c1104" stroke-width="0.9"/>
-              <circle cx="36" cy="33.5" r="4.3" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.9"/>
-              <ellipse cx="34.6" cy="32.2" rx="1.8" ry="1.0" fill="rgba(255,245,215,0.58)"/>
-            </g>
-            <g id="idle-lever-up" style="display:none;">
-              <polygon points="33.8,19.8 38.2,19.8 40.3,7.5 31.7,7.5" fill="url(#brassBatShaft)" stroke="#1c1104" stroke-width="0.9"/>
-              <circle cx="36" cy="7" r="4.3" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.9"/>
-              <ellipse cx="34.6" cy="5.7" rx="1.8" ry="1.0" fill="rgba(255,248,220,0.68)"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 4. BRASS-GUARDED OXBLOOD BAKELITE PLUNGER: RESET MAX -->
-        <div class="ctrl-unit" title="Momentary Push-Button: Reset all Black MAX Peak Hands down to Current Live Values">
-          <div class="ctrl-title">RESET MAX</div>
-          <svg id="ctrl-reset-max" class="ctrl-svg" width="56" height="39" viewBox="0 0 56 39">
-            <circle cx="8"  cy="8"  r="1.8" fill="url(#hubBrass)" stroke="#140c02" stroke-width="0.6"/>
-            <circle cx="48" cy="8"  r="1.8" fill="url(#hubBrass)" stroke="#140c02" stroke-width="0.6"/>
-            <circle cx="8"  cy="33" r="1.8" fill="url(#hubBrass)" stroke="#140c02" stroke-width="0.6"/>
-            <circle cx="48" cy="33" r="1.8" fill="url(#hubBrass)" stroke="#140c02" stroke-width="0.6"/>
-            <circle cx="28" cy="22.2" r="14.2" fill="rgba(0,0,0,0.88)"/>
-            <circle cx="28" cy="21" r="13.8" fill="url(#pewterMain)" stroke="#0d0f12" stroke-width="1.1"/>
-            <circle cx="28" cy="21" r="11.6" fill="url(#wornBrassInner)" stroke="#1c1104" stroke-width="1.0"/>
-            <circle cx="28" cy="21" r="9.4"  fill="#0d0805" stroke="rgba(255,220,150,0.22)" stroke-width="0.7"/>
-            <g class="plunger-cap">
-              <circle cx="28" cy="21.9" r="8.4" fill="rgba(0,0,0,0.85)"/>
-              <circle cx="28" cy="20.7" r="8.2" fill="url(#oxbloodPlunger)" stroke="#240502" stroke-width="1.0"/>
-              <path d="M 21.8 23.2 A 7.0 7.0 0 0 1 31.5 14.3 Q 23.0 15.2 21.8 23.2 Z" fill="rgba(255, 220, 200, 0.34)"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 5. RIVETED BRASS ESCUTCHEON & BAT-HANDLE TOGGLE: SIMULATE -->
-        <div class="ctrl-unit" title="Flip Switch: Toggle Synthetic Inference Burst Simulator (Up = ON · Down = OFF)">
-          <div class="ctrl-title">SIMULATE</div>
-          <svg id="ctrl-sim-flip" class="ctrl-svg" width="66" height="39" viewBox="0 0 66 39">
-            <rect x="21" y="3.5" width="22" height="32" rx="2.5" fill="url(#brassEscutcheon)" stroke="#170e03" stroke-width="1"/>
-            <circle cx="32" cy="6.8"  r="1.6" fill="url(#ironBolt)" stroke="#120b03" stroke-width="0.5"/>
-            <circle cx="32" cy="32.2" r="1.6" fill="url(#ironBolt)" stroke="#120b03" stroke-width="0.5"/>
-            <circle cx="11" cy="19.5" r="3.8" fill="url(#bulbSocket)" stroke="#140c02" stroke-width="0.8"/>
-            <circle id="pip-sim" class="knob-pip" cx="11" cy="19.5" r="2.4"/>
-            <text id="lbl-sim-on"  class="knob-pos-lbl" x="47" y="12" text-anchor="start">ON</text>
-            <text id="lbl-sim-off" class="knob-pos-lbl active" x="47" y="34.5" text-anchor="start">OFF</text>
-            <polygon points="32,11 40.5,15.5 40.5,24 32,28.5 23.5,24 23.5,15.5" fill="url(#wornBrassInner)" stroke="#140c02" stroke-width="1.0"/>
-            <circle cx="32" cy="19.8" r="5.6" fill="#120d08" stroke="#8a6429" stroke-width="0.9"/>
-            <g id="flip-lever-down">
-              <ellipse cx="32" cy="35" rx="4.8" ry="2.2" fill="rgba(0,0,0,0.8)"/>
-              <polygon points="29.8,19.8 34.2,19.8 36.3,33 27.7,33" fill="url(#brassBatShaft)" stroke="#1c1104" stroke-width="0.9"/>
-              <circle cx="32" cy="33.5" r="4.3" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.9"/>
-              <ellipse cx="30.6" cy="32.2" rx="1.8" ry="1.0" fill="rgba(255,245,215,0.58)"/>
-            </g>
-            <g id="flip-lever-up" style="display:none;">
-              <polygon points="29.8,19.8 34.2,19.8 36.3,7.5 27.7,7.5" fill="url(#brassBatShaft)" stroke="#1c1104" stroke-width="0.9"/>
-              <circle cx="32" cy="7" r="4.3" fill="url(#hubBrass)" stroke="#170e03" stroke-width="0.9"/>
-              <ellipse cx="30.6" cy="5.7" rx="1.8" ry="1.0" fill="rgba(255,248,220,0.68)"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 6. VINTAGE BRASS SERVICE HATCH BUTTON: SETUP / ENDPOINT CONFIG -->
-        <div class="ctrl-unit" title="Open Endpoint Configuration & Cross-Platform Agent Deployment Page">
-          <div class="ctrl-title">SETUP</div>
-          <svg id="ctrl-open-cfg" class="ctrl-svg" width="48" height="39" viewBox="0 0 48 39">
-            <circle cx="24" cy="22" r="14" fill="rgba(0,0,0,0.86)"/>
-            <circle cx="24" cy="20.8" r="13.5" fill="url(#pewterMain)" stroke="#0d0f12" stroke-width="1.1"/>
-            <circle cx="24" cy="20.8" r="11.2" fill="url(#wornBrassInner)" stroke="#1a1004" stroke-width="1.0"/>
-            <g class="plunger-cap" style="transform-origin:24px 20.8px;">
-              <circle cx="24" cy="20.8" r="8.6" fill="url(#hubBrass)" stroke="#1c1003" stroke-width="0.9"/>
-              <circle cx="24" cy="20.8" r="5.3" fill="none" stroke="#1c1103" stroke-width="2.2" stroke-dasharray="2.1 1.6"/>
-              <circle cx="24" cy="20.8" r="2.7" fill="#1b1309" stroke="rgba(255,226,168,0.45)" stroke-width="0.8"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-    </header>
-
-    <!-- UNCONFIGURED / CONNECTION NOTICE BANNER -->
     <div id="setup-banner" class="cors-banner">
       <div>
         <strong style="color:#ffbe5c;" id="setup-banner-title">⚙ NO INFERENCE ENDPOINTS CONFIGURED</strong><br>
@@ -1401,7 +464,7 @@
         <!-- SLOT 1 -->
         <div class="cfg-slot-card" id="cfg-card-0">
           <div class="cfg-slot-header">
-            <span class="cfg-slot-badge">CONNECTION SLOT 1 · TOP GAUGE BANK</span>
+            <span class="cfg-slot-badge">CONNECTION SLOT 1</span>
             <label class="cfg-enable-lbl">
               <input type="checkbox" id="ep0-enabled">
               ENABLED
@@ -1463,7 +526,7 @@
         <!-- SLOT 2 -->
         <div class="cfg-slot-card" id="cfg-card-1">
           <div class="cfg-slot-header">
-            <span class="cfg-slot-badge">CONNECTION SLOT 2 · BOTTOM GAUGE BANK</span>
+            <span class="cfg-slot-badge">CONNECTION SLOT 2</span>
             <label class="cfg-enable-lbl">
               <input type="checkbox" id="ep1-enabled">
               ENABLED
@@ -1524,178 +587,14 @@
       </div>
     </section>
 
-    <main class="instrument-bay" aria-label="Telemetry instruments">
-      <section class="endpoint-bank bank-ep1" aria-labelledby="ep1-bay-title">
-        <header class="bay-divider"><h2 class="bay-plaque" id="ep1-bay-title">ENDPOINT SLOT 1</h2></header>
-        <div class="gauge-row primary-gauges" id="ep1-hero"></div>
-        <div class="gauge-row hardware-gauges" id="ep1-hw"></div>
-      </section>
-      <section class="endpoint-bank bank-ep2" aria-labelledby="ep2-bay-title">
-        <header class="bay-divider"><h2 class="bay-plaque" id="ep2-bay-title">ENDPOINT SLOT 2</h2></header>
-        <div class="gauge-row primary-gauges" id="ep2-hero"></div>
-        <div class="gauge-row hardware-gauges" id="ep2-hw"></div>
-      </section>
-    </main>
-
-    <div class="copper-manifold" aria-hidden="true">
-      <span class="pipe-clamp"></span><span class="pipe-clamp"></span><span class="pipe-clamp"></span>
-    </div>
-
-    <section class="telemetry-strip" aria-label="Session lamps, live trace and digital telemetry">
-      <div class="session-bank">
-        <div class="session-lamp-rack sessions-ep1" id="sess-rack-ep1">
-          <h2 class="sessions-plaque" id="sess-label-ep1">SESSIONS</h2>
-          <div class="sess-lamps-row" id="sess-lamps-ep1"></div>
-        </div>
-        <div class="session-lamp-rack sessions-ep2" id="sess-rack-ep2">
-          <h2 class="sessions-plaque" id="sess-label-ep2">SESSIONS</h2>
-          <div class="sess-lamps-row" id="sess-lamps-ep2"></div>
-        </div>
-      </div>
-      <div class="scope-panel">
-        <div class="scope-header">
-          <span>60S TELEMETRY TRACE</span>
-          <span class="scope-legend">
-            <span class="leg-red" id="scope-leg-red">■ TK/S</span>
-            <span class="leg-amb" id="scope-leg-amb">■ GPU UTIL%</span>
-          </span>
-        </div>
-        <div class="scope-box">
-          <canvas id="scope-canvas" width="520" height="72"></canvas>
-        </div>
-      </div>
-
-      <div class="strip-metrics">
-        <div class="mini-stat hot">
-          <div class="ms-k" id="ms-k-1">MEMORY<br>ALLOCATION</div>
-          <div class="ms-v" id="st-1">--</div>
-        </div>
-        <div class="mini-stat">
-          <div class="ms-k" id="ms-k-2">GPU / NODE<br>POWER</div>
-          <div class="ms-v" id="st-2">--</div>
-        </div>
-        <div class="mini-stat">
-          <div class="ms-k" id="ms-k-3">CONTEXT<br>TOKENS</div>
-          <div class="ms-v" id="st-3">--</div>
-        </div>
-        <div class="mini-stat">
-          <div class="ms-k" id="ms-k-4">MTP DRAFT<br>ACCEPT</div>
-          <div class="ms-v" id="st-4">--</div>
-        </div>
-        <div class="mini-stat">
-          <div class="ms-k" id="ms-k-5">CACHE<br>HIT RATE</div>
-          <div class="ms-v" id="st-5">--</div>
-        </div>
-        <div class="mini-stat">
-          <div class="ms-k" id="ms-k-6">HOST CPU<br>&amp; RAM</div>
-          <div class="ms-v" id="st-6">--</div>
-        </div>
-      </div>
-    </section>
+    <div hidden><canvas id="scope-canvas" width="520" height="72" aria-label="60-second telemetry trace"></canvas></div>
   </div>
 </div>
 
+<script src="faceplate.js"></script>
 <script>
 (() => {
   "use strict";
-
-  // =========================================================================
-  // 0. PROCEDURAL PITTED SLATE-STEEL, CRUSTY RUST & OIL GRIME TEXTURE ENGINE
-  // =========================================================================
-  function buildWeatheredSteelTexture() {
-    const w = 680, h = 460;
-    const cv = document.createElement("canvas");
-    cv.width = w; cv.height = h;
-    const ctx = cv.getContext("2d");
-    const img = ctx.createImageData(w, h);
-    const d = img.data;
-
-    const hash = (ix, iy) => {
-      let n = (ix * 374761393 + iy * 668265263) ^ 0x5bf03635;
-      n = (n ^ (n >> 13)) * 1274126177;
-      return ((n ^ (n >> 16)) >>> 0) / 4294967295;
-    };
-    const vnoise = (x, y) => {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = hash(ix, iy), b = hash(ix + 1, iy);
-      const c = hash(ix, iy + 1), e = hash(ix + 1, iy + 1);
-      return a + (b - a) * ux + (c - a) * uy + (a - b - c + e) * ux * uy;
-    };
-    const fbm = (x, y) =>
-      0.50 * vnoise(x, y) +
-      0.26 * vnoise(x * 2.13 + 11.3, y * 2.13 + 7.1) +
-      0.14 * vnoise(x * 4.41 + 23.7, y * 4.41 + 19.4) +
-      0.10 * vnoise(x * 9.20 + 5.2, y * 9.20 + 31.8);
-
-    for (let y = 0; y < h; y++) {
-      const ny = y / h;
-      const edgeY = Math.min(ny, 1 - ny);
-      for (let x = 0; x < w; x++) {
-        const nx = x / w;
-        const edgeX = Math.min(nx, 1 - nx);
-        const edgeProx = Math.max(0, 1 - Math.min(edgeX, edgeY) * 6.5);
-
-        const macro = fbm(x * 0.011, y * 0.011);
-        const mid   = fbm(x * 0.038 + 40, y * 0.038 + 15);
-        const grit  = hash(x, y);
-        const gritRelief = vnoise(x * 0.63, y * 0.63) - vnoise((x + 1) * 0.63, (y + 1) * 0.63);
-        const pits = vnoise(x * 0.28 + 19, y * 0.28);
-        const scratch = vnoise(x * 0.051, y * 0.58);
-        const shade = 23 * (macro - 0.45) + 10 * (mid - 0.5)
-            + 47 * gritRelief + 20 * (grit - 0.5) + 8 * (scratch - 0.5);
-        const poreShadow = pits < 0.22 ? (0.22 - pits) * 73 : 0;
-
-        let r = 55 + shade - poreShadow;
-        let g = 50 + shade - poreShadow;
-        let b = 45 + shade - poreShadow;
-
-        const rustPotential = macro * 0.58 + mid * 0.33 + edgeProx * 0.24;
-
-        if (rustPotential > 0.61) {
-          const t = Math.min(1, (rustPotential - 0.61) * 3.2);
-          const ochre = mid > 0.54 ? 1 : 0;
-          const rr = (ochre ? 142 : 98) + (grit - 0.5) * 40;
-          const rg = (ochre ? 100 : 61) + (grit - 0.5) * 32;
-          const rb = (ochre ? 65 : 38) + (grit - 0.5) * 24;
-          r = r * (1 - t) + rr * t;
-          g = g * (1 - t) + rg * t;
-          b = b * (1 - t) + rb * t;
-        } else if (rustPotential > 0.56) {
-          r *= 0.68; g *= 0.66; b *= 0.64;
-        }
-
-        if (grit < 0.035 && mid < 0.52) {
-          r *= 0.42; g *= 0.42; b *= 0.44;
-        }
-
-        const idx = (y * w + x) * 4;
-        d[idx]     = Math.max(0, Math.min(255, r));
-        d[idx + 1] = Math.max(0, Math.min(255, g));
-        d[idx + 2] = Math.max(0, Math.min(255, b));
-        d[idx + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    for (let i = 0; i < 28; i++) {
-      const gx = hash(i, 91) * w;
-      const gy = hash(i, 17) * h;
-      const gr = 14 + hash(i, 53) * 42;
-      const grad = ctx.createRadialGradient(gx, gy, 1, gx, gy, gr);
-      grad.addColorStop(0, "rgba(8, 5, 2, 0.34)");
-      grad.addColorStop(1, "rgba(8, 5, 2, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const textureUrl = cv.toDataURL("image/jpeg", 0.94);
-    document.documentElement.style.setProperty("--cast-iron", `url("${textureUrl}")`);
-    return textureUrl;
-  }
 
   // =========================================================================
   // 1. 12 PERSISTENT INSTRUMENT DEFINITIONS (6 SLOT-1 + 6 SLOT-2)
@@ -1833,55 +732,6 @@
     return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
   }
 
-  function renderDialWearSVG(idx) {
-    const cx = 160, cy = 160;
-    let spots = "";
-    for (let k = 0; k < 16; k++) {
-      const a = (idx * 59 + k * 43) % 360;
-      const r = 82 + ((idx * 19 + k * 31) % 30);
-      const [fx, fy] = polar(cx, cy, r, a);
-      const rad = 0.8 + ((k * 7 + idx) % 5) * 0.65;
-      const op = (0.16 + ((k * 3) % 5) * 0.05).toFixed(2);
-      spots += `<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${rad.toFixed(1)}" fill="rgba(54, 24, 3, ${op})"/>`;
-    }
-
-    const c1 = (idx * 67 + 15) % 360;
-    const c2 = (c1 + 138) % 360;
-    const c3 = (c1 + 252) % 360;
-    const crackPath = (deg) => {
-      const [p1x, p1y] = polar(cx, cy, 115, deg);
-      const [p2x, p2y] = polar(cx, cy, 101, deg + 4.5);
-      const [p3x, p3y] = polar(cx, cy, 89, deg - 2.5);
-      return `<path d="M ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${p3x.toFixed(1)} ${p3y.toFixed(1)}" fill="none" stroke="rgba(46, 20, 3, 0.34)" stroke-width="0.8"/>`;
-    };
-
-    return `
-      <circle cx="160" cy="160" r="30" fill="url(#arborGrease)"/>
-      <circle cx="160" cy="160" r="22" fill="none" stroke="rgba(58, 28, 5, 0.28)" stroke-width="1"/>
-      ${spots}
-      ${crackPath(c1)}
-      ${crackPath(c2)}
-      ${crackPath(c3)}
-    `;
-  }
-
-  function renderBezelWearSVG(idx) {
-    const a1 = (idx * 79 + 35) % 360;
-    const a2 = (a1 + 155) % 360;
-    const a3 = (a1 + 265) % 360;
-    const [rx1, ry1] = polar(160, 160, 131, a1);
-    const [rx2, ry2] = polar(160, 160, 129, a2);
-    const [rx3, ry3] = polar(160, 160, 133, a3);
-    return `
-      <ellipse cx="${rx1.toFixed(1)}" cy="${ry1.toFixed(1)}" rx="22" ry="7.5" transform="rotate(${a1} ${rx1.toFixed(1)} ${ry1.toFixed(1)})" fill="rgba(148, 68, 16, 0.44)" style="filter:blur(2px);" pointer-events="none"/>
-      <ellipse cx="${rx2.toFixed(1)}" cy="${ry2.toFixed(1)}" rx="17" ry="6.5" transform="rotate(${a2} ${rx2.toFixed(1)} ${ry2.toFixed(1)})" fill="rgba(132, 58, 12, 0.40)" style="filter:blur(2px);" pointer-events="none"/>
-      <ellipse cx="${rx3.toFixed(1)}" cy="${ry3.toFixed(1)}" rx="14" ry="5.5" transform="rotate(${a3} ${rx3.toFixed(1)} ${ry3.toFixed(1)})" fill="rgba(160, 82, 20, 0.36)" style="filter:blur(1.8px);" pointer-events="none"/>
-      <path d="${describeArc(160, 160, 130, 130, 230)}" fill="none" stroke="rgba(6, 4, 2, 0.45)" stroke-width="11" style="filter:blur(3px);" pointer-events="none"/>
-      <line x1="65" y1="78" x2="79" y2="85" stroke="rgba(220, 225, 230, 0.28)" stroke-width="1" pointer-events="none"/>
-      <line x1="240" y1="224" x2="255" y2="235" stroke="rgba(10, 8, 6, 0.65)" stroke-width="1.3" pointer-events="none"/>
-    `;
-  }
-
   function renderGaugeTicksSVG(def, scaleMax) {
     let svg = "";
     const cx = 160, cy = 160;
@@ -1909,27 +759,14 @@
       const [x2, y2] = polar(cx, cy, rIn, deg);
       svg += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="butt"/>`;
 
-      if (i % 20 === 0) {
+      if (i % (def.metric === "prefill" ? 20 : 10) === 0) {
         const val = (scaleMax * i) / 100;
-        const [lx, ly] = polar(cx, cy, 72.5, deg);
+        const [lx, ly] = polar(cx, cy, 75.5, deg);
         const txtCol = isRed ? "#850c04" : "#170b02";
-        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${txtCol}" font-family="'Cambria', 'Book Antiqua', 'Times New Roman', serif" style="font-variant-numeric: lining-nums;" font-size="21" font-weight="700" letter-spacing="-0.35">${def.formatTick(val)}</text>`;
+        svg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${txtCol}" font-family="'Times New Roman', serif" style="font-variant-numeric: lining-nums;" font-size="19" font-weight="400" letter-spacing="-0.6">${def.formatTick(val)}</text>`;
       }
     }
     return svg;
-  }
-
-  function createSubplateBoltSVG(cx, cy, rot, withDrip = false) {
-    return `<g transform="translate(${cx}, ${cy})">
-      <circle cx="0" cy="0" r="12.5" fill="rgba(138, 64, 14, 0.36)"/>
-      ${withDrip ? `<path d="M -1.6 6 Q 0 25 0.5 36 Q 0 25 1.6 6 Z" fill="rgba(12, 6, 2, 0.55)"/>` : ""}
-      <circle cx="0" cy="1.8" r="8.8" fill="rgba(0,0,0,0.88)"/>
-      <circle cx="0" cy="0" r="8.5" fill="#2c3137" stroke="#0d0f12" stroke-width="1"/>
-      <circle cx="0" cy="0" r="6.8" fill="url(#ironBolt)" stroke="#171a1e" stroke-width="0.9"/>
-      <g transform="rotate(${rot})">
-        <rect x="-4.8" y="-1.2" width="9.6" height="2.4" rx="0.4" fill="#121417"/>
-      </g>
-    </g>`;
   }
 
   function renderRedlineBulbSVG(id) {
@@ -1951,151 +788,32 @@
     `;
   }
 
-  function initInstruments(steelTexUrl) {
-    if (steelTexUrl) {
-      const topbar = document.querySelector(".hud-topbar");
-      if (topbar) {
-        topbar.style.backgroundImage =
-          `radial-gradient(ellipse at 25% 0%, rgba(165, 86, 22, 0.28) 0%, transparent 48%), linear-gradient(180deg, rgba(16, 19, 24, 0.72) 0%, rgba(9, 11, 14, 0.84) 100%), url("${steelTexUrl}")`;
-      }
-      document.querySelectorAll(".ctrl-unit").forEach((u, k) => {
-        u.style.backgroundImage =
-          `radial-gradient(circle at 85% 85%, rgba(152, 76, 18, 0.30) 0%, rgba(10, 12, 15, 0.52) 100%), url("${steelTexUrl}")`;
-        u.style.backgroundPosition = `-${(k * 131) % 680}px -${(k * 97) % 460}px`;
-      });
-    }
-
-    let idx = 0;
-    for (const def of GAUGE_DEFS) {
-      idx++;
-      const pod = document.createElement("div");
-      pod.className = "instrument-pod";
-
-      const clipId = `dialClip-${def.id}`;
-
-      pod.innerHTML = `
-        <div class="nameplate">
-          <span class="rivet left" style="--r:${18 + idx * 23}deg"></span>
-          <span class="nameplate-text" id="np-${def.id}">${def.singleLabel}</span>
-          <span class="rivet right" style="--r:${-25 + idx * 19}deg"></span>
-        </div>
-
-        <div class="dial-stage">
-          <svg viewBox="0 0 320 320">
-            <defs>
-              <clipPath id="${clipId}">
-                <circle cx="160" cy="160" r="116"/>
-              </clipPath>
-            </defs>
-
-            <g filter="url(#bezelShadow)">
-              <path d="M 160 20 C 196 20 221 30 242 46 C 264 44 274 59 274 78 C 294 101 300 128 300 160
-                       C 300 193 292 220 274 241 C 275 263 263 276 242 274 C 221 294 192 300 160 300
-                       C 127 300 102 293 78 274 C 57 275 44 262 46 242 C 28 221 20 190 20 160
-                       C 20 126 27 103 46 78 C 44 58 57 44 78 46 C 102 29 126 20 160 20 Z"
-                    fill="url(#castFlange)" stroke="#36291d" stroke-width="2" filter="url(#castGrain)"/>
-              <circle cx="160" cy="160" r="140" fill="none" stroke="#cab28a" stroke-opacity=".44" stroke-width="1.1"/>
-              <circle cx="160" cy="160" r="133" fill="url(#machinedBrass)" stroke="#2b1d13" stroke-width="3"/>
-              ${renderBezelWearSVG(idx)}
-              <circle cx="160" cy="160" r="125.3" fill="url(#brassSeat)" stroke="#f1d8a4" stroke-opacity=".58" stroke-width="1.25"/>
-              <circle cx="160" cy="160" r="118.5" fill="#362616" stroke="#24190f" stroke-width="1"/>
-              ${createSubplateBoltSVG(60, 60, 26 + idx * 11, false)}
-              ${createSubplateBoltSVG(260, 60, -42 + idx * 17, false)}
-              ${createSubplateBoltSVG(60, 260, 64 - idx * 13, true)}
-              ${createSubplateBoltSVG(260, 260, -18 + idx * 21, true)}
-            </g>
-
-            <g clip-path="url(#${clipId})">
-              <circle cx="160" cy="160" r="116" fill="url(#enamelDial)"/>
-              <circle cx="160" cy="160" r="116" fill="url(#enamelDial)" filter="url(#dialGrimeFilter)" opacity="0.95"/>
-
-              ${renderDialWearSVG(idx)}
-
-              <text id="sub-${def.id}" x="160" y="233" text-anchor="middle" fill="rgba(28, 13, 2, 0.92)" font-family="'Courier New', 'Cambria', serif" font-size="11.2" font-weight="800" letter-spacing="1.0">${def.subLabel}</text>
-
-              ${renderRedlineBulbSVG(def.id)}
-
-              <g id="ticks-${def.id}">
-                ${renderGaugeTicksSVG(def, def.defaultScale)}
-              </g>
-
-              <g id="hand-max-${def.id}" transform="rotate(-135 160 160)" filter="url(#needleShadow)">
-                <polygon points="158.0,181 157.0,160 163.0,160 162.0,181" fill="#12100e"/>
-                <circle cx="160" cy="183.5" r="3.8" fill="none" stroke="#12100e" stroke-width="2.2"/>
-                <polygon points="157.3,160 158.8,92 161.2,92 162.7,160" fill="#1a1714"/>
-                <circle cx="160" cy="86" r="5.0" fill="none" stroke="#12100e" stroke-width="2.4"/>
-                <polygon points="158.8,81 160,64 161.2,81" fill="#0d0b09"/>
-              </g>
-
-              <g id="hand-cur-${def.id}" transform="rotate(-135 160 160)" filter="url(#redNeedleGlow)">
-                <polygon points="160,186 156.6,178 158.2,160 161.8,160 163.4,178" fill="#850b04"/>
-                <polygon points="157.2,160 158.7,95 155.8,86 160,61 160,160" fill="#de2414"/>
-                <polygon points="160,160 160,61 164.2,86 161.3,95 162.8,160" fill="#940b04"/>
-                <line x1="160" y1="158" x2="160" y2="66" stroke="#ff8e7a" stroke-width="0.7" opacity="0.72"/>
-              </g>
-
-              <g filter="url(#needleShadow)">
-                <circle cx="160" cy="160" r="13.8" fill="url(#hubIron)" stroke="#0d0f12" stroke-width="1.2"/>
-                <circle cx="160" cy="160" r="8.8" fill="url(#hubBrass)" stroke="#1f1204" stroke-width="0.9"/>
-                <circle cx="160" cy="160" r="3.8" fill="#17191c" stroke="#7d5922" stroke-width="0.7"/>
-                <line x1="157.5" y1="158.8" x2="162.5" y2="161.2" stroke="#4c5259" stroke-width="1"/>
-              </g>
-
-              <circle cx="162" cy="164" r="120" fill="none" stroke="rgba(12, 5, 0, 0.72)" stroke-width="15" style="filter:blur(5px);"/>
-              <circle cx="160" cy="160" r="116" fill="none" stroke="rgba(24, 11, 1, 0.88)" stroke-width="2.6"/>
-
-              <g pointer-events="none">
-                <path d="M 63 205 A 107 107 0 0 1 205 63 Q 74 74 63 205 Z" fill="url(#sphericalGlassCrescent)" style="filter:blur(1.2px);"/>
-                <ellipse cx="101" cy="101" rx="34" ry="12" transform="rotate(-45 101 101)" fill="rgba(255, 254, 248, 0.28)" style="filter:blur(4.5px);"/>
-                <path d="M 255 126 A 106 106 0 0 1 126 255 Q 244 244 255 126 Z" fill="rgba(255, 244, 220, 0.13)" style="filter:blur(1.5px);"/>
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        <div class="readout-frame">
-          <span class="rivet left" style="--r:${36 + idx * 15}deg"></span>
-          <div class="readout-window">
-            <div class="readout-cell">
-              <div class="readout-label">CURRENT</div>
-              <div class="seven-seg-box" id="seg-cur-${def.id}">${renderSevenSegSVG("0", "red")}</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-label">MAX</div>
-              <div class="seven-seg-box" id="seg-max-${def.id}">${renderSevenSegSVG("0", "amber")}</div>
-            </div>
-          </div>
-          <span class="rivet right" style="--r:${-22 + idx * 19}deg"></span>
-        </div>
-
-      `;
-
-      document.getElementById(`${def.sys}-${def.row}`).appendChild(pod);
-
-      gauges[def.id] = {
-        def: { ...def },
-        scaleMax: def.defaultScale,
-        curTarget: 0,
-        maxTarget: 0,
-        curAnim: 0,
-        maxAnim: 0,
-        curVel: 0,
-        maxVel: 0,
-        bulbOn: false,
-        activeGen: false,
-        lastCurStr: "",
-        lastMaxStr: "",
-        elNameplate: document.getElementById(`np-${def.id}`),
-        elSubLabel: document.getElementById(`sub-${def.id}`),
-        elTicks: document.getElementById(`ticks-${def.id}`),
-        elHandCur: document.getElementById(`hand-cur-${def.id}`),
-        elHandMax: document.getElementById(`hand-max-${def.id}`),
-        elBulbLit: document.getElementById(`bulb-lit-${def.id}`),
-        elBulbSpill: document.getElementById(`bulb-spill-${def.id}`),
-        elSegCur: document.getElementById(`seg-cur-${def.id}`),
-        elSegMax: document.getElementById(`seg-max-${def.id}`)
-      };
-    }
+  function makeGauge(def) {
+    const node = (name) => document.getElementById(`${name}-${def.id}`);
+    gauges[def.id] = {
+      def: { ...def },
+      scaleMax: def.defaultScale,
+      curTarget: 0,
+      maxTarget: 0,
+      curAnim: 0,
+      maxAnim: 0,
+      curVel: 0,
+      maxVel: 0,
+      bulbOn: false,
+      activeGen: false,
+      lastCurStr: "",
+      lastMaxStr: "",
+      elNameplate: node("np"),
+      elSubLabel: node("sub"),
+      elTicks: node("ticks"),
+      elHandCur: node("hand-cur"),
+      elHandMax: node("hand-max"),
+      elBulbLit: node("bulb-lit"),
+      elBulbSpill: node("bulb-spill"),
+      elSegCur: node("seg-cur"),
+      elSegMax: node("seg-max")
+    };
+    updateGaugeValue(def.id, 0);
   }
 
   function updateGaugeValue(id, currentVal, maxCandidate = null, isGeneratingNow = false) {
@@ -2218,69 +936,55 @@
     }
     const w = scopeCanvas.width;
     const h = scopeCanvas.height;
-    const padY = Math.max(4, Math.round(5 * dpr));
-    const plotH = Math.max(10, h - padY * 2);
+    if (!w || !h) return;
+    const inset = Math.max(5, Math.round(8 * dpr));
+    const plotW = Math.max(1, w - inset * 2);
+    const plotH = Math.max(1, h - inset * 2);
+    const dual = viewMode === "dual6" || viewMode === "all12";
+    const index = targetSys === "ep2" ? 1 : 0;
+    const scale = (slot) => gauges[`ep${slot + 1}_tks`].scaleMax;
 
     scopeCtx.clearRect(0, 0, w, h);
-
-    scopeCtx.strokeStyle = "rgba(185, 145, 85, 0.13)";
-    scopeCtx.lineWidth = 1;
-    for (let x = 0; x <= w; x += w / 6) {
-      scopeCtx.beginPath(); scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, h); scopeCtx.stroke();
-    }
-    for (let y = 0; y <= h; y += h / 3) {
-      scopeCtx.beginPath(); scopeCtx.moveTo(0, y); scopeCtx.lineTo(w, y); scopeCtx.stroke();
-    }
-
-    const isDual = viewMode === "dual6" || viewMode === "all12";
-    let redArr, redCeil, ambArr, ambCeil;
-
-    if (isDual) {
-      redArr = histEp[0].tks;
-      redCeil = Math.max(gauges.ep1_tks ? gauges.ep1_tks.scaleMax : 200, 50);
-      ambArr = histEp[1].tks;
-      ambCeil = Math.max(gauges.ep2_tks ? gauges.ep2_tks.scaleMax : 200, 50);
-    } else if (targetSys === "ep1") {
-      redArr = histEp[0].tks;
-      redCeil = Math.max(gauges.ep1_tks ? gauges.ep1_tks.scaleMax : 200, 50);
-      ambArr = histEp[0].gpu;
-      ambCeil = 100;
-    } else {
-      redArr = histEp[1].tks;
-      redCeil = Math.max(gauges.ep2_tks ? gauges.ep2_tks.scaleMax : 200, 50);
-      ambArr = histEp[1].gpu;
-      ambCeil = 100;
-    }
-
-    // Amber Secondary Trace
-    scopeCtx.save();
-    scopeCtx.strokeStyle = "rgba(255, 196, 82, 0.88)";
-    scopeCtx.lineWidth = Math.max(1.4, 1.5 * dpr);
-    scopeCtx.shadowColor = "rgba(255, 172, 40, 0.65)";
-    scopeCtx.shadowBlur = 5 * dpr;
+    scopeCtx.strokeStyle = "#c8bd7840";
+    scopeCtx.lineWidth = Math.max(.55, .55 * dpr);
     scopeCtx.beginPath();
-    for (let i = 0; i < ambArr.length; i++) {
-      const px = (i / (SCOPE_LEN - 1)) * w;
-      const py = h - padY - Math.min(1, ambArr[i] / ambCeil) * plotH;
-      if (i === 0) scopeCtx.moveTo(px, py); else scopeCtx.lineTo(px, py);
+    for (let x = 0; x <= 20; x++) {
+      const px = inset + plotW * x / 20;
+      scopeCtx.moveTo(px, inset);
+      scopeCtx.lineTo(px, h - inset);
+    }
+    for (let y = 0; y <= 5; y++) {
+      const py = inset + plotH * y / 5;
+      scopeCtx.moveTo(inset, py);
+      scopeCtx.lineTo(w - inset, py);
     }
     scopeCtx.stroke();
-    scopeCtx.restore();
-
-    // Red Primary Trace
-    scopeCtx.save();
-    scopeCtx.strokeStyle = "#ff3d1f";
-    scopeCtx.lineWidth = Math.max(1.8, 2.0 * dpr);
-    scopeCtx.shadowColor = "#ff2600";
-    scopeCtx.shadowBlur = 7 * dpr;
-    scopeCtx.beginPath();
-    for (let i = 0; i < redArr.length; i++) {
-      const px = (i / (SCOPE_LEN - 1)) * w;
-      const py = h - padY - Math.min(1, redArr[i] / redCeil) * plotH;
-      if (i === 0) scopeCtx.moveTo(px, py); else scopeCtx.lineTo(px, py);
+    scopeCtx.fillStyle = "#d1bd8ba0";
+    scopeCtx.font = `${Math.max(3, 5 * dpr)}px Georgia`;
+    for (let i = 0; i <= 5; i++) {
+      const px = inset + plotW * i / 5;
+      scopeCtx.fillText(String(i * 12), px - 2 * dpr, h - 2 * dpr);
+      scopeCtx.fillText(String(100 - i * 20), 1 * dpr, inset + plotH * i / 5 + dpr);
     }
-    scopeCtx.stroke();
-    scopeCtx.restore();
+
+    function trace(history, ceiling, color) {
+      scopeCtx.strokeStyle = color;
+      scopeCtx.lineWidth = Math.max(.7, .85 * dpr);
+      scopeCtx.shadowBlur = 1.4 * dpr;
+      scopeCtx.shadowColor = color;
+      scopeCtx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const px = inset + plotW * i / (SCOPE_LEN - 1);
+        const py = h - inset - Math.min(1, history[i] / ceiling) * plotH;
+        if (i === 0) scopeCtx.moveTo(px, py);
+        else scopeCtx.lineTo(px, py);
+      }
+      scopeCtx.stroke();
+      scopeCtx.shadowBlur = 0;
+    }
+
+    if (dual) trace(histEp[1].tks, scale(1), "#c28d50aa");
+    trace(histEp[dual ? 0 : index].tks, scale(dual ? 0 : index), "#ead19c");
   }
 
   // =========================================================================
@@ -2388,7 +1092,6 @@
       plaqueText: `ENDPOINT SLOT ${idx + 1} · NOT CONFIGURED`,
       allowedSessions: 1,
       runningSessions: 0,
-      renderedLampCount: -1,
       tks: 0,
       gpu: 0,
       lastDecTks: 0,
@@ -2405,58 +1108,11 @@
 
   const slotStates = [makeSlotState(0), makeSlotState(1)];
 
-  const elConnLed = document.getElementById("conn-led");
-  const elHzLed = document.getElementById("hz-led");
-  const elServerTitle = document.getElementById("hud-server-title");
-  const elModelSub = document.getElementById("hud-model-sub");
   const elSetupBanner = document.getElementById("setup-banner");
   const elConfigPage = document.getElementById("config-page");
 
   // --- 2x8 (16 MAX) GAUGE-STYLE GREEN FILAMENT SESSION LAMPS & METAL BLANKING DISKS ---
-  const SESSION_GRID_COLS = 8;
-  const SESSION_GRID_ROWS = 2;
-  const SESSION_GRID_TOTAL = SESSION_GRID_COLS * SESSION_GRID_ROWS; // 16 total socket positions
-
-  function buildSessionSlotSVG(slotKey, idx, isConfiguredLamp) {
-    const col = idx % SESSION_GRID_COLS;
-    const row = Math.floor(idx / SESSION_GRID_COLS);
-    const cx = 12 + col * 24;
-    const cy = 11.5 + row * 23;
-
-    if (isConfiguredLamp) {
-      // Exact miniature sibling of renderRedlineBulbSVG inside the gauges (turned brass socket + W-filament + convex green glass)
-      return `
-        <g class="sess-lamp" data-idx="${idx}" transform="translate(${cx}, ${cy})">
-          <circle id="sess-spill-${slotKey}-${idx}" cx="0" cy="0" r="15.5" fill="url(#sessBulbAmbientSpill)" opacity="0" style="transition: opacity 0.12s ease;" pointer-events="none"/>
-          <circle cx="0" cy="1.3" r="9.8" fill="rgba(0,0,0,0.78)"/>
-          <circle cx="0" cy="0" r="9.4" fill="url(#bulbSocket)" stroke="#170c02" stroke-width="1.05"/>
-          <circle cx="0" cy="0" r="7.5" fill="#08120a"/>
-          <circle cx="0" cy="0" r="6.8" fill="url(#sessBulbOffGlass)" stroke="#071f0e" stroke-width="0.7"/>
-          <path d="M -3.1 2.1 L -1.7 -2.1 L 0 1.9 L 1.7 -2.1 L 3.1 2.1" fill="none" stroke="rgba(115, 190, 136, 0.54)" stroke-width="0.9" stroke-linejoin="round"/>
-          <g id="sess-lit-${slotKey}-${idx}" opacity="0" style="transition: opacity 0.12s ease;">
-            <circle cx="0" cy="0" r="7.0" fill="url(#sessBulbOnGlass)" style="filter:drop-shadow(0 0 4.5px #1eff70);"/>
-            <path d="M -3.1 1.9 L -1.7 -2.3 L 0 1.7 L 1.7 -2.3 L 3.1 1.9" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <ellipse cx="-2.1" cy="-2.4" rx="2.2" ry="1.25" transform="rotate(-28 -2.1 -2.4)" fill="rgba(255,255,255,0.44)" pointer-events="none"/>
-        </g>`;
-    }
-
-    // Unconfigured / Unused Lamp Place: Covered with a Small Weathered Stamped-Metal Knockout Blanking Disk
-    const rot = (idx * 41 + (slotKey === "ep1" ? 17 : 53)) % 180;
-    const rustOp = (0.10 + ((idx * 13) % 4) * 0.04).toFixed(2);
-    return `
-      <g class="sess-blank-disk" data-idx="${idx}" transform="translate(${cx}, ${cy})">
-        <circle cx="0" cy="1.1" r="8.2" fill="rgba(0,0,0,0.82)"/>
-        <circle cx="0" cy="0" r="7.8" fill="url(#blankingDiskMetal)" stroke="#0b0d10" stroke-width="1.0"/>
-        <circle cx="1.2" cy="1.4" r="6.6" fill="rgba(142, 68, 18, ${rustOp})"/>
-        <circle cx="0" cy="0" r="5.5" fill="none" stroke="rgba(10, 12, 15, 0.78)" stroke-width="0.9"/>
-        <path d="M -4.2 -3.4 A 5.5 5.5 0 0 1 4.2 -3.4" fill="none" stroke="rgba(215, 224, 232, 0.22)" stroke-width="0.8"/>
-        <g transform="rotate(${rot})">
-          <circle cx="-2.8" cy="0" r="0.85" fill="#101317"/>
-          <circle cx="2.8"  cy="0" r="0.85" fill="#101317"/>
-        </g>
-      </g>`;
-  }
+  const SESSION_GRID_TOTAL = 16;
 
   function renderSessionLamps(slotState) {
     const cfgEp = appConfig.endpoints[slotState.idx];
@@ -2467,29 +1123,7 @@
     const allowed = Math.max(0, Math.min(SESSION_GRID_TOTAL, rawAllowed));
     const running = isSlotActive ? Math.max(0, Math.min(allowed, Math.round(slotState.runningSessions || 0))) : 0;
 
-    const rackEl = document.getElementById(`sess-rack-${slotState.key}`);
-    const rowEl = document.getElementById(`sess-lamps-${slotState.key}`);
-    if (!rowEl || !rackEl) return;
-
-    if (slotState.renderedLampCount !== allowed) {
-      slotState.renderedLampCount = allowed;
-      let cells = "";
-      for (let i = 0; i < SESSION_GRID_TOTAL; i++) {
-        cells += buildSessionSlotSVG(slotState.key, i, i < allowed);
-      }
-      rowEl.innerHTML = `<svg class="sess-matrix-svg" viewBox="0 0 192 46" aria-label="Session Lamps (${allowed} configured of 16)">${cells}</svg>`;
-    }
-
-    for (let i = 0; i < allowed; i++) {
-      const isLit = i < running;
-      const litEl = document.getElementById(`sess-lit-${slotState.key}-${i}`);
-      const spillEl = document.getElementById(`sess-spill-${slotState.key}-${i}`);
-      if (litEl) litEl.setAttribute("opacity", isLit ? "1" : "0");
-      if (spillEl) spillEl.setAttribute("opacity", isLit ? "1" : "0");
-    }
-    rackEl.title = allowed > 0
-      ? `Concurrent Sessions: ${running} Running / ${allowed} Configured (${SESSION_GRID_TOTAL - allowed} Sealed Optional Slots)`
-      : `No Sessions Configured (${SESSION_GRID_TOTAL} Sealed Optional Lamp Slots)`;
+    Kesselhaus.sessions(slotState.key, allowed, running);
   }
 
   // --- DYNAMIC GAUGE HARDWARE PROFILE ADAPTATION (RTX vs GB10) ---
@@ -2565,75 +1199,13 @@
     }
     holdLastOnIdle = !idleZero;
 
-    document.body.dataset.view = viewMode;
-    document.body.dataset.target = targetSys;
-    const isDual = sourceKnob === "both";
-
-    const t0 = appConfig.endpoints[0].tag || "SLOT1";
-    const t1 = appConfig.endpoints[1].tag || "SLOT2";
-    const lblEp1 = document.getElementById("lbl-src-ep1");
-    const lblEp2 = document.getElementById("lbl-src-ep2");
-    const lblBoth = document.getElementById("lbl-src-both");
-    lblEp1.textContent = t0;
-    lblEp2.textContent = t1;
-    document.getElementById("sess-label-ep1").textContent = isDual ? `${t0} SESSIONS` : "SESSIONS";
-    document.getElementById("sess-label-ep2").textContent = isDual ? `${t1} SESSIONS` : "SESSIONS";
-
-    // 1. Update SOURCE Rotary Knob (-52° EP1, 0° EP2, +52° BOTH)
-    const srcAngle = sourceKnob === "ep1" ? -52 : sourceKnob === "ep2" ? 0 : 52;
-    document.getElementById("rotor-source").style.transform = `rotate(${srcAngle}deg)`;
-    const srcAllowed = { ep1: allowEp1, ep2: allowEp2, both: allowBoth };
-    ["ep1", "ep2", "both"].forEach((k) => {
-      const l = document.getElementById(`lbl-src-${k}`);
-      const p = document.getElementById(`pip-src-${k}`);
-      const dis = !srcAllowed[k];
-      l.classList.toggle("disabled", dis);
-      p.classList.toggle("disabled", dis);
-      l.classList.toggle("active", !dis && sourceKnob === k);
-      p.classList.toggle("active", !dis && sourceKnob === k);
-    });
-
-    // 2. Update DIALS Rotary Knob (-52° 3, 0° 6, +52° 12)
-    const dialAngle = dialsKnob === 3 ? -52 : dialsKnob === 6 ? 0 : 52;
-    document.getElementById("rotor-dials").style.transform = `rotate(${dialAngle}deg)`;
-    [3, 6, 12].forEach((n) => {
-      const lbl = document.getElementById(`lbl-dial-${n}`);
-      const pip = document.getElementById(`pip-dial-${n}`);
-      const disabled = (n === 12 && !isDual) || (n === 3 && isDual);
-      lbl.classList.toggle("disabled", disabled);
-      pip.classList.toggle("disabled", disabled);
-      lbl.classList.toggle("active", !disabled && dialsKnob === n);
-      pip.classList.toggle("active", !disabled && dialsKnob === n);
-    });
-
-    // 3. Update IDLE ZERO Bat-Handle Flip Switch
-    document.getElementById("idle-lever-up").style.display = idleZero ? "block" : "none";
-    document.getElementById("idle-lever-down").style.display = idleZero ? "none" : "block";
-    document.getElementById("lbl-idle-on").classList.toggle("active", idleZero);
-    document.getElementById("lbl-idle-off").classList.toggle("active", !idleZero);
-    document.getElementById("pip-idle").classList.toggle("active", idleZero);
-
-    // 4. Update SIMULATE Bat-Handle Flip Switch
-    document.getElementById("flip-lever-up").style.display = simMode ? "block" : "none";
-    document.getElementById("flip-lever-down").style.display = simMode ? "none" : "block";
-    document.getElementById("lbl-sim-on").classList.toggle("active", simMode);
-    document.getElementById("lbl-sim-off").classList.toggle("active", !simMode);
-    document.getElementById("pip-sim").classList.toggle("active", simMode);
+    const tags = appConfig.endpoints.map((endpoint) => endpoint.tag);
+    Kesselhaus.layout(viewMode, targetSys, tags);
+    Kesselhaus.switchState({ source: sourceKnob, dialCount: dialsKnob, idle: idleZero, sim: simMode, tags });
 
     applySlotGaugeLabels(0);
     applySlotGaugeLabels(1);
-
-    document.getElementById("scope-leg-red").textContent = isDual ? `■ ${t0} TK/S` : "■ TK/S";
-    document.getElementById("scope-leg-amb").textContent = isDual ? `■ ${t1} TK/S` : "■ GPU UTIL%";
-
-    // Onboarding banner visibility when no endpoints are enabled and simulator is off
-    const showOnboarding = !mask.any && !simMode && !bannerDismissed;
-    elSetupBanner.classList.toggle("visible", showOnboarding);
-  }
-
-  function pulse1Hz() {
-    elHzLed.classList.add("flash");
-    setTimeout(() => elHzLed.classList.remove("flash"), 140);
+    elSetupBanner.classList.toggle("visible", !mask.any && !simMode && !bannerDismissed);
   }
 
   function maxOfArray(arr) {
@@ -3219,36 +1791,15 @@
   // --- COMPOSE HEADER, PLAQUES & BOTTOM STRIP ---
   function renderHUDAndStrip() {
     const isDual = viewMode === "dual6" || viewMode === "all12";
-    const setCell = (idx, kHtml, val) => {
-      document.getElementById(`ms-k-${idx}`).innerHTML = kHtml;
-      document.getElementById(`st-${idx}`).textContent = val;
-    };
+    const metrics = [];
+    const setCell = (index, label, value) => { metrics[index - 1] = { label, value }; };
 
     const s0 = slotStates[0];
     const s1 = slotStates[1];
     const e0 = appConfig.endpoints[0];
     const e1 = appConfig.endpoints[1];
 
-    for (const slot of slotStates) {
-      const title = document.getElementById(`${slot.key}-bay-title`);
-      const tag = appConfig.endpoints[slot.idx].tag;
-      title.textContent = isDual ? `${tag} · ${slot.plaqueText}` : slot.plaqueText;
-      title.title = title.textContent;
-    }
-
     if (isDual) {
-      const cleanTitle = (ep, fb) => (!ep.name || ep.name.includes("Unconfigured") || ep.name.includes("Not Configured")) ? fb : ep.name;
-      const n0 = e0.enabled ? cleanTitle(e0, e0.tag) : (simMode ? "SIM RTX" : "SLOT 1");
-      const n1 = e1.enabled ? cleanTitle(e1, e1.tag) : (simMode ? "SIM GB10" : "SLOT 2");
-      elServerTitle.textContent = `DUAL TELEMETRY · ${e0.tag} + ${e1.tag}`;
-      elModelSub.innerHTML = `${e0.tag}: <strong>${s0.model}</strong> (${n0})<br>${e1.tag}: <strong>${s1.model}</strong> (${n1}) · <strong>1.0 HZ</strong>`;
-
-      const anyGen = s0.led === "gen" || s1.led === "gen";
-      const anyRead = s0.led === "read" || s1.led === "read";
-      const anySim = s0.led === "sim" || s1.led === "sim";
-      const bothOk = s0.ok && s1.ok;
-      elConnLed.className = `led-pip ${anyGen ? "gen" : anyRead ? "read" : anySim ? "sim" : bothOk ? "ok" : (s0.ok || s1.ok) ? "ok" : "err"}`;
-
       const dualMemHdr = (tag, lbl) => lbl.includes("UNIFIED") ? `${tag}<br>UNIFIED MEM` : `${tag}<br>VRAM`;
       setCell(1, dualMemHdr(e0.tag, s0.memLabel), s0.memVal);
       setCell(2, `${e0.tag}<br>POWER`, s0.pwrVal);
@@ -3260,14 +1811,6 @@
       const idx = targetSys === "ep2" ? 1 : 0;
       const s = slotStates[idx];
       const ep = appConfig.endpoints[idx];
-      elServerTitle.textContent = ep.enabled || simMode
-        ? `${s.engineName} · ${(ep.name || ep.tag).toUpperCase()}`
-        : "RETRO PERFORMANCE TELEMETRY CONSOLE";
-      elModelSub.innerHTML = ep.enabled || simMode
-        ? `MODEL <strong>${s.model}</strong>${s.ctx ? ` · ${s.ctx}` : ""}<br>SESSIONS <strong>${s.runningSessions}/${Math.max(1, ep.maxSessions || s.allowedSessions)}</strong> · <strong>1.0 HZ</strong>`
-        : `NO ENDPOINTS CONFIGURED · CLICK <strong>SETUP</strong> TO CONNECT OR FLIP <strong>SIMULATE</strong>`;
-      elConnLed.className = `led-pip ${s.led}`;
-
       setCell(1, s.memLabel, s.memVal);
       setCell(2, "GPU / NODE<br>POWER", s.pwrVal);
       setCell(3, s.stat3Label, s.stat3Val);
@@ -3275,6 +1818,9 @@
       setCell(5, s.stat5Label, s.stat5Val);
       setCell(6, s.stat6Label, s.stat6Val);
     }
+    Kesselhaus.renderMetrics(metrics);
+    const status = isDual ? [s0.plaqueText, s1.plaqueText].join(" · ") : (targetSys === "ep2" ? s1 : s0).plaqueText;
+    Kesselhaus.setStatus(status);
   }
 
   // --- SYNTHETIC WORKLOAD SIMULATOR (DRIVES ALL 12 GAUGES & GREEN SESSION LAMPS) ---
@@ -3351,7 +1897,6 @@
   let pollInFlight = false;
   let pendingSample = false;
   async function sample1Hz() {
-    pulse1Hz();
     if (simMode) {
       stepSimulation();
       return;
@@ -3679,44 +2224,14 @@
     sample1Hz();
   }
 
-  ["ep1", "ep2", "both"].forEach((k) => {
-    document.getElementById(`lbl-src-${k}`).addEventListener("click", (e) => {
-      e.stopPropagation();
-      setSourceKnob(k);
-    });
-  });
-  document.getElementById("knob-source").addEventListener("click", (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const rx = e.clientX - rect.left;
-    if (rx < 36) setSourceKnob("ep1");
-    else if (rx > 78) setSourceKnob("both");
-    else {
-      const order = ["ep1", "ep2", "both"].filter((k) => !document.getElementById(`lbl-src-${k}`).classList.contains("disabled"));
-      if (order.length > 0) {
-        setSourceKnob(order[(order.indexOf(sourceKnob) + 1) % order.length]);
-      }
-    }
-  });
+  function advanceSource() {
+    const mask = getEnabledMask();
+    const available = simMode || !mask.any ? ["ep1", "ep2", "both"] :
+      Object.entries({ ep1: mask.e0, ep2: mask.e1, both: mask.both }).filter(([, enabled]) => enabled).map(([key]) => key);
+    setSourceKnob(available[(available.indexOf(sourceKnob) + 1) % available.length]);
+  }
 
-  [3, 6, 12].forEach((n) => {
-    document.getElementById(`lbl-dial-${n}`).addEventListener("click", (e) => {
-      e.stopPropagation();
-      setDialsKnob(n);
-    });
-  });
-  document.getElementById("knob-dials").addEventListener("click", () => {
-    if (sourceKnob === "both") {
-      setDialsKnob(dialsKnob === 6 ? 12 : 6);
-    } else {
-      setDialsKnob(dialsKnob === 3 ? 6 : 3);
-    }
-  });
-
-  document.getElementById("lbl-idle-off").addEventListener("click", (e) => { e.stopPropagation(); setIdleZeroKnob(false); });
-  document.getElementById("lbl-idle-on").addEventListener("click",  (e) => { e.stopPropagation(); setIdleZeroKnob(true); });
-  document.getElementById("ctrl-idle-flip").addEventListener("click", () => setIdleZeroKnob(!idleZero));
-
-  document.getElementById("ctrl-reset-max").addEventListener("click", () => {
+  function resetPeaks() {
     ignorePeaks = true;
     slotStates[0].lastDecTks = 0; slotStates[0].lastPreTks = 0;
     slotStates[1].lastDecTks = 0; slotStates[1].lastPreTks = 0;
@@ -3726,7 +2241,7 @@
       g.lastMaxStr = "";
       updateGaugeValue(id, g.curTarget, g.curTarget, g.activeGen);
     }
-  });
+  }
 
   function toggleSim(forceState) {
     const next = typeof forceState === "boolean" ? forceState : !simMode;
@@ -3745,12 +2260,7 @@
     sample1Hz();
   }
 
-  document.getElementById("lbl-sim-on").addEventListener("click",  (e) => { e.stopPropagation(); toggleSim(true); });
-  document.getElementById("lbl-sim-off").addEventListener("click", (e) => { e.stopPropagation(); toggleSim(false); });
-  document.getElementById("ctrl-sim-flip").addEventListener("click", () => toggleSim());
-
-  // Configuration Page Events
-  document.getElementById("ctrl-open-cfg").addEventListener("click", openConfigPage);
+  // Configuration page events
   document.getElementById("btn-banner-cfg").addEventListener("click", openConfigPage);
   document.getElementById("btn-banner-sim").addEventListener("click", () => toggleSim(true));
   document.getElementById("btn-banner-dismiss").addEventListener("click", () => {
@@ -3767,8 +2277,23 @@
   document.getElementById("btn-test-ep1").addEventListener("click", () => testSlotConnection(1));
 
   // Boot Console
-  const steelTexUrl = buildWeatheredSteelTexture();
-  initInstruments(steelTexUrl);
+  Kesselhaus.mount({
+    host: document.querySelector(".chassis-panel"),
+    canvas: scopeCanvas,
+    digits: renderSevenSegSVG,
+    ticks: renderGaugeTicksSVG,
+    bulb: renderRedlineBulbSVG,
+    gaugeDefs: GAUGE_DEFS,
+    makeGauge,
+    bind: {
+      source: advanceSource,
+      dials: () => setDialsKnob(sourceKnob === "both" ? (dialsKnob === 6 ? 12 : 6) : (dialsKnob === 3 ? 6 : 3)),
+      idle: () => setIdleZeroKnob(!idleZero),
+      reset: resetPeaks,
+      simulate: () => toggleSim(),
+      setup: openConfigPage
+    }
+  });
   renderSessionLamps(slotStates[0]);
   renderSessionLamps(slotStates[1]);
 

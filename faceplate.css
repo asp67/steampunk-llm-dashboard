@@ -1,0 +1,77 @@
+html, body { padding: 0; }
+
+.chassis-outer {
+  width: min(100%, 1536px, max(680px, calc((100svh - 10px) * var(--photo-aspect, 1.5))));
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.chassis-panel {
+  position: relative;
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.chassis-outer > .chassis-screw, .chassis-outer > .vent-bank,
+.chassis-panel > :not(.photo-cabinet):not(.config-page):not(.cors-banner) { display: none; }
+.photo-cabinet {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 11px 26px #0007);
+}
+.photo-engraving {
+  font: bold 29px Georgia, serif;
+  fill: #241910;
+  letter-spacing: 1.6px;
+  paint-order: stroke;
+  stroke: #cab18655;
+  stroke-width: 1px;
+}
+.photo-bank-label {
+  text-anchor: middle;
+  fill: #e6ca9d;
+  font: bold 18px Georgia, serif;
+  letter-spacing: 3px;
+  paint-order: stroke;
+  stroke: #21170f;
+  stroke-width: 2px;
+}
+.photo-control {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20%;
+  cursor: pointer;
+  background: transparent;
+}
+.photo-control:hover { background: #e5bf7612; }
+.photo-control:focus-visible { outline: 2px solid #ffc079; outline-offset: -3px; }
+.photo-stat { cursor: pointer; }
+.photo-stat:focus-visible { outline: 2px solid #ffc079; outline-offset: 3px; }
+#photo-scope-mount {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: radial-gradient(ellipse at 52% 43%, #25251b, #171711 83%);
+  box-shadow: inset 0 5px 8px #030403de, inset 0 -3px 4px #0e0a07;
+}
+#photo-scope-mount canvas { display: block; width: 100%; height: 100%; }
+.config-page { border-radius: 12px; }
+
+
+.photo-lamp-off { filter: brightness(.46) saturate(.64); }
+
+.photo-session-label {
+  font: bold 11px Georgia, serif;
+  fill: #d4b68f;
+  letter-spacing: 1.4px;
+  text-anchor: middle;
+}
