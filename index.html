@@ -426,7 +426,7 @@
         <div>
           <div class="cfg-sec-head">1. CROSS-PLATFORM TELEMETRY AGENT PACKAGE (WINDOWS &amp; LINUX · RTX &amp; GB10)</div>
           <div class="cfg-help">
-            Deploy <strong>only this zero-dependency Python 3 agent</strong> on any target machine. It reads NVIDIA RTX (VRAM, PCIe Gen/Width, live PCIe GB/s) &amp; GB10 (Unified Memory, ConnectX-7 RoCEv2 RDMA) hardware sensors and bridges the machine's local inference server with CORS enabled.
+            Deploy <strong>only this zero-dependency Python 3 agent</strong> on any target machine. It reads NVIDIA RTX (VRAM, PCIe Gen/Width, live PCIe GB/s) &amp; GB10 (Unified Memory, ConnectX-7 RoCEv2 RDMA) hardware sensors and bridges the machine's local inference server (Strata, TensorFold, llama.cpp, vLLM) with CORS enabled.
           </div>
           <div class="cfg-cmd-box">
             <strong>Windows:</strong> Extract ZIP &amp; run <code>start_agent_windows.bat</code><br>
@@ -634,7 +634,14 @@
     d: "15.3,30.5 0.7,30.5 3.1,27.5 13.1,27.5",
     e: "0.2,29.5 1.8,16.8 4.6,18.4 3.1,27.1",
     f: "2.1,15.2 3.7,2.4 6.3,4.9 4.8,13.6",
-    g: "3.2,16.0 5.4,14.3 14.8,14.3 16.8,16.0 14.4,17.7 5.0,17.7"
+    g: "3.2,16.0 5.4,14.3 14.8,14.3 16.8,16.0 14.4,17.7 5.0,17.7",
+    g2: "8.8,16.0 10.4,14.3 14.8,14.3 16.8,16.0 14.4,17.7 10.0,17.7",
+    i: "9.3,5.0 10.7,6.2 9.6,14.5 8.1,15.5 6.8,14.3 7.9,6.2",
+    l: "7.9,16.5 9.3,17.7 8.2,25.8 6.7,27.0 5.4,25.8 6.5,17.7",
+    k: "3.7,27.4 8.3,17.4 9.7,16.6 10.0,18.5 5.5,28.5 3.9,28.9",
+    m: "10.1,16.6 11.4,17.5 13.0,27.2 12.4,28.9 10.8,28.3 9.4,18.5",
+    n1: "6.4,4.9 7.8,4.9 10.4,14.2 9.6,15.5 8.2,14.5 5.8,6.2",
+    n2: "16.3,4.9 16.7,6.4 11.4,14.7 9.9,15.5 9.6,14.1 14.7,4.9"
   };
 
   const CHAR_SEGS = {
@@ -648,10 +655,13 @@
     "7": ["a","b","c"],
     "8": ["a","b","c","d","e","f","g"],
     "9": ["a","b","c","d","f","g"],
+    "B": ["a","b","c","d","i","l","g2"],
     "C": ["a","f","e","d"],
-    "G": ["a","f","e","d","c"],
-    "-": ["g"],
+    "G": ["a","f","e","d","c","g2"],
     "K": ["f","e","g","b","c"],
+    "M": ["f","e","b","c","n1","n2"],
+    "W": ["f","e","b","c","k","m"],
+    "-": ["g"],
     " ": []
   };
 
@@ -673,9 +683,16 @@
     while (tokens.length < 2) tokens.unshift({ ch: " ", dot: false });
 
     const slotAdv = 23.5;
+    const tokenAdv = (idx) => {
+      const t = tokens[idx];
+      if (t.ch === "%") return 24;
+      if (t.ch === "°") return 13;
+      if ((t.ch === "G" && tokens[idx + 1] && tokens[idx + 1].ch === "B") || t.ch === "B") return 20.8;
+      return slotAdv + (t.dot ? 5.5 : 0);
+    };
     let totalW = 0;
-    for (const t of tokens) {
-      totalW += t.ch === "%" ? 24 : t.ch === "°" ? 13 : slotAdv + (t.dot ? 5.5 : 0);
+    for (let i = 0; i < tokens.length; i++) {
+      totalW += tokenAdv(i);
     }
     totalW = Math.max(totalW, 48);
 
@@ -683,33 +700,37 @@
     let parts = "";
     const allSegKeys = ["a","b","c","d","e","f","g"];
 
-    for (const t of tokens) {
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      const adv = tokenAdv(i);
       if (t.ch === "%") {
         parts += `<g transform="translate(${x.toFixed(1)}, 0)" style="filter:drop-shadow(0 0 4.5px ${glowColor});">
           <circle cx="6.5" cy="7.8" r="3.6" fill="none" stroke="${onColor}" stroke-width="2.6"/>
           <polygon points="18.5,3.0 21.2,3.0 5.2,29.0 2.5,29.0" fill="${onColor}"/>
           <circle cx="15.8" cy="24.2" r="3.6" fill="none" stroke="${onColor}" stroke-width="2.6"/>
         </g>`;
-        x += 24;
+        x += adv;
         continue;
       }
       if (t.ch === "°") {
         parts += `<g transform="translate(${x.toFixed(1)}, 0)" style="filter:drop-shadow(0 0 4.5px ${glowColor});">
           <circle cx="6.2" cy="6.8" r="3.6" fill="none" stroke="${onColor}" stroke-width="2.5"/>
         </g>`;
-        x += 13;
+        x += adv;
         continue;
       }
 
       const active = CHAR_SEGS[t.ch] || [];
       let ghostPolys = "", litPolys = "";
       for (const k of allSegKeys) {
-        if (active.includes(k)) litPolys += `<polygon points="${SEG_POLYS[k]}" fill="${onColor}"/>`;
-        else ghostPolys += `<polygon points="${SEG_POLYS[k]}" fill="${offColor}"/>`;
+        if (!active.includes(k)) ghostPolys += `<polygon points="${SEG_POLYS[k]}" fill="${offColor}"/>`;
+      }
+      for (const k of active) {
+        if (SEG_POLYS[k]) litPolys += `<polygon points="${SEG_POLYS[k]}" fill="${onColor}"/>`;
       }
       if (t.dot) litPolys += `<circle cx="20.8" cy="29.2" r="2.0" fill="${onColor}"/>`;
       parts += `<g transform="translate(${x.toFixed(1)}, 0)">${ghostPolys}<g style="filter:drop-shadow(0 0 4.5px ${glowColor});">${litPolys}</g></g>`;
-      x += slotAdv + (t.dot ? 5.5 : 0);
+      x += adv;
     }
 
     return `<svg viewBox="0 0 ${(totalW + 4).toFixed(1)} 32" preserveAspectRatio="xMaxYMid meet" aria-label="${str}">${parts}</svg>`;
@@ -1106,11 +1127,27 @@
       gpu: 0,
       lastDecTks: 0,
       lastPreTks: 0,
+      peakDecTks: 0,
+      peakPreTks: 0,
+      peakKvPct: 0,
       maxContextTokens: 0,
+      modelBytes: 0,
+      modelFtype: "",
       modelCachedFor: "",
+      modelsCacheTs: 0,
+      modelsCacheJson: null,
+      propsCacheJson: null,
+      knownEngine: "",
       prevPromGenTok: null,
+      prevPromDecS: null,
       prevPromPrmTok: null,
+      prevPromPreS: null,
       prevPromTs: 0,
+      prevVllmItlS: null,
+      prevVllmCompPrm: null,
+      prevVllmTtftS: null,
+      prevLlamaSlots: null,
+      prevLlamaTs: 0,
       seededHist: false,
       useLocalProxy: false
     };
@@ -1185,6 +1222,23 @@
     return { e0, e1, any: e0 || e1, both: e0 && e1 };
   }
 
+  function buildEndpointTagsAndCaptions() {
+    const tags = appConfig.endpoints.map((ep, i) => String((ep && ep.tag) || `SYS${i + 1}`).slice(0, 4));
+    const captions = appConfig.endpoints.map((ep, i) => {
+      const tag = tags[i];
+      const rawTitle = String((ep && ep.name) || "").trim();
+      const isPlaceholder = !rawTitle
+        || /\((?:Unconfigured|Not Configured)\)/i.test(rawTitle)
+        || /^Endpoint\s+[12]$/i.test(rawTitle)
+        || rawTitle.toUpperCase() === tag;
+      if (!isPlaceholder) return `${tag}: ${rawTitle}`;
+      const st = slotStates[i];
+      const liveModel = !simMode && st && st.model && st.model !== "--" ? st.model : "";
+      return liveModel ? `${tag}: ${liveModel}` : tag;
+    });
+    return { tags, captions };
+  }
+
   function syncModeUI() {
     const mask = getEnabledMask();
     const allowEp1 = simMode || !mask.any || mask.e0;
@@ -1209,8 +1263,8 @@
     }
     holdLastOnIdle = !idleZero;
 
-    const tags = appConfig.endpoints.map((endpoint) => endpoint.tag);
-    Kesselhaus.layout(viewMode, targetSys, tags);
+    const { tags, captions } = buildEndpointTagsAndCaptions();
+    Kesselhaus.layout(viewMode, targetSys, tags, captions);
     Kesselhaus.switchState({ source: sourceKnob, dialCount: dialsKnob, idle: idleZero, sim: simMode, tags });
 
     applySlotGaugeLabels(0);
@@ -1286,11 +1340,166 @@
     return { pct: Math.min(100, (used / ctx) * 100), usedTokens: used, ctxTokens: ctx };
   }
 
+  function parseVllmCacheConfig(promText) {
+    const out = { kvPoolTokens: 0, maxConc: 0, cacheDtype: "", gpuMemUtil: 0 };
+    if (!promText) return out;
+    const m = promText.match(/(?:^|\n)vllm:cache_config_info\{([^}]*)\}/);
+    if (!m) return out;
+    const attrs = m[1];
+    const getAttr = (k) => {
+      const am = attrs.match(new RegExp(`(?:^|,)\\s*${k}="([^"]*)"`));
+      return am ? am[1] : "";
+    };
+    const kvTok = parseInt(getAttr("kv_cache_size_tokens"), 10);
+    if (kvTok > 0) {
+      out.kvPoolTokens = kvTok;
+    } else {
+      const blocks = parseInt(getAttr("num_gpu_blocks"), 10);
+      const bsize = parseInt(getAttr("block_size"), 10);
+      if (blocks > 0 && bsize > 0) out.kvPoolTokens = blocks * bsize;
+    }
+    const conc = parseFloat(getAttr("kv_cache_max_concurrency"));
+    if (Number.isFinite(conc) && conc > 0) out.maxConc = Math.max(1, Math.round(conc));
+    const dt = getAttr("cache_dtype");
+    if (dt && dt !== "None" && dt !== "auto") out.cacheDtype = dt.toUpperCase();
+    const gmu = parseFloat(getAttr("gpu_memory_utilization"));
+    if (Number.isFinite(gmu) && gmu > 0) out.gpuMemUtil = gmu;
+    return out;
+  }
+
+  function rewriteLoopbackToAgentHost(infUrl, agentUrl) {
+    if (!infUrl || infUrl === "none" || !agentUrl) return infUrl;
+    try {
+      const iu = new URL(infUrl);
+      if (iu.hostname === "127.0.0.1" || iu.hostname === "localhost" || iu.hostname === "::1") {
+        const au = new URL(agentUrl);
+        if (au.hostname && au.hostname !== "127.0.0.1" && au.hostname !== "localhost") {
+          iu.hostname = au.hostname;
+          return iu.toString().replace(/\/+$/, "");
+        }
+      }
+    } catch (_) {}
+    return infUrl;
+  }
+
+  async function probeDirectInference(base, slotState) {
+    const inf = {
+      reachable: false,
+      engine_kind: "none",
+      metrics_json: null,
+      metrics_prom: null,
+      health_json: null,
+      models_json: null,
+      slots_json: null,
+      props_json: null
+    };
+    if (!base || base === "none") return inf;
+
+    const nowMs = Date.now();
+    const skipLlamaEndpoints = slotState && ["strata", "tensorfold", "vllm"].includes(slotState.knownEngine);
+    const needMetaRefresh = !slotState || slotState.modelCachedFor !== base || (nowMs - (slotState.modelsCacheTs || 0) > 30000);
+
+    const [mRes, hRes, sRes, modelsRes, propsRes] = await Promise.all([
+      fetchUrlWithProxyFallback(`${base}/metrics`, slotState, 1300).catch(() => null),
+      fetchUrlWithProxyFallback(`${base}/health`, slotState, 1100).catch(() => null),
+      skipLlamaEndpoints ? Promise.resolve(null) : fetchUrlWithProxyFallback(`${base}/slots`, slotState, 1100).catch(() => null),
+      needMetaRefresh ? fetchUrlWithProxyFallback(`${base}/v1/models`, slotState, 1100).catch(() => null) : Promise.resolve(null),
+      (!skipLlamaEndpoints && needMetaRefresh) ? fetchUrlWithProxyFallback(`${base}/props`, slotState, 1100).catch(() => null) : Promise.resolve(null)
+    ]);
+
+    if (mRes && mRes.ok) {
+      const txt = await mRes.text();
+      inf.reachable = true;
+      if (txt.trimStart().startsWith("{")) {
+        try {
+          inf.metrics_json = JSON.parse(txt);
+          if (inf.metrics_json.engine || inf.metrics_json.live || inf.metrics_json.hardware) {
+            inf.engine_kind = "strata";
+          }
+        } catch (_) {}
+      } else {
+        inf.metrics_prom = txt;
+        if (txt.includes("tensorfold:")) inf.engine_kind = "tensorfold";
+        else if (txt.includes("vllm:") || txt.includes("sglang:")) inf.engine_kind = "vllm";
+        else if (txt.includes("llamacpp:")) inf.engine_kind = "llamacpp";
+      }
+    }
+
+    if (inf.engine_kind !== "strata" && hRes && hRes.ok) {
+      const hTxt = await hRes.text();
+      inf.reachable = true;
+      if (hTxt.trimStart().startsWith("{")) {
+        try {
+          inf.health_json = JSON.parse(hTxt);
+          if (inf.health_json.kv_shard || inf.health_json.max_batch_size || inf.health_json.live) {
+            inf.engine_kind = "tensorfold";
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (sRes && sRes.ok) {
+      const sTxt = await sRes.text();
+      if (sTxt.trimStart().startsWith("[")) {
+        try {
+          inf.slots_json = JSON.parse(sTxt);
+          inf.reachable = true;
+          if (!["strata", "tensorfold", "vllm"].includes(inf.engine_kind)) {
+            inf.engine_kind = "llamacpp";
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (needMetaRefresh) {
+      let parsedModels = null;
+      let parsedProps = null;
+      if (modelsRes && modelsRes.ok) {
+        try { parsedModels = await modelsRes.json(); inf.reachable = true; } catch (_) {}
+      }
+      if (propsRes && propsRes.ok) {
+        const pTxt = await propsRes.text();
+        if (pTxt.trimStart().startsWith("{")) {
+          try { parsedProps = JSON.parse(pTxt); inf.reachable = true; } catch (_) {}
+        }
+      }
+      if (slotState) {
+        slotState.modelCachedFor = base;
+        slotState.modelsCacheTs = nowMs;
+        if (parsedModels) slotState.modelsCacheJson = parsedModels;
+        if (parsedProps) slotState.propsCacheJson = parsedProps;
+      }
+      inf.models_json = parsedModels || (slotState && slotState.modelsCacheJson) || null;
+      inf.props_json = parsedProps || (slotState && slotState.propsCacheJson) || null;
+    } else if (slotState) {
+      inf.models_json = slotState.modelsCacheJson;
+      inf.props_json = slotState.propsCacheJson;
+      if (inf.models_json || inf.props_json) inf.reachable = true;
+    }
+
+    const m0 = inf.models_json && Array.isArray(inf.models_json.data) ? inf.models_json.data[0] : null;
+    if (!["strata", "tensorfold", "vllm"].includes(inf.engine_kind)) {
+      const ownedBy = m0 && m0.owned_by ? String(m0.owned_by).toLowerCase() : "";
+      if (ownedBy === "vllm") {
+        inf.engine_kind = "vllm";
+      } else if (ownedBy === "llamacpp" || (inf.props_json && (inf.props_json.default_generation_settings || inf.props_json.total_slots != null))) {
+        inf.engine_kind = "llamacpp";
+      } else if (inf.reachable && (inf.engine_kind === "none" || !inf.engine_kind)) {
+        inf.engine_kind = m0 ? "openai" : "unknown";
+      }
+    }
+
+    if (slotState && inf.reachable && inf.engine_kind && inf.engine_kind !== "none") {
+      slotState.knownEngine = inf.engine_kind;
+    }
+    return inf;
+  }
+
   // --- UNIVERSAL SLOT TELEMETRY INGESTION (AGENT BRIDGE OR DIRECT; RTX OR GB10; STRATA / TENSORFOLD / VLLM / LLAMA.CPP) ---
   async function collectRawSlotPayload(epCfg, slotState) {
     const peersList = parsePeerUrls(epCfg.peerAgents);
     let hwList = [];
-    let inf = { reachable: false, engine_kind: "none", metrics_json: null, metrics_prom: null, health_json: null, models_json: null, slots_json: null };
+    let inf = { reachable: false, engine_kind: "none", metrics_json: null, metrics_prom: null, health_json: null, models_json: null, slots_json: null, props_json: null };
 
     if (epCfg.connMode === "agent") {
       if (!epCfg.agentUrl) throw new Error("Missing Agent URL");
@@ -1299,28 +1508,44 @@
       if (epCfg.peerAgents) qs.set("peers", epCfg.peerAgents);
       const telemUrl = `${epCfg.agentUrl}/telemetry${qs.toString() ? `?${qs.toString()}` : ""}`;
 
+      let legacyHwSnap = null;
       try {
         const resp = await fetchWithTimeout(telemUrl, 1450);
         if (resp.ok) {
           const j = await resp.json();
-          if (j && j.hw) hwList.push(j.hw);
-          if (j && Array.isArray(j.peers_hw)) hwList.push(...j.peers_hw);
-          if (j && j.inference) inf = j.inference;
-          return { hwList, inf };
+          if (j && (j.hw || j.inference)) {
+            if (j.hw) hwList.push(j.hw);
+            if (Array.isArray(j.peers_hw)) hwList.push(...j.peers_hw);
+            if (j.inference) inf = j.inference;
+            return { hwList, inf };
+          }
+          if (j && (j.host || j.gpu_util != null || j.temp_c != null)) {
+            legacyHwSnap = j;
+          }
         }
       } catch (_) {
         // Fallback to legacy /hw endpoint if target runs older hw-only agent
       }
 
-      const hwResp = await fetchWithTimeout(`${epCfg.agentUrl}/hw`, 1100);
-      if (!hwResp.ok) throw new Error("Agent unreachable");
-      hwList.push(await hwResp.json());
-      if (peersList.length > 0) {
-        const pRes = await Promise.all(
-          peersList.map((u) => fetchWithTimeout(`${u}/hw`, 700).then((r) => (r.ok ? r.json() : null)).catch(() => null))
-        );
-        hwList.push(...pRes.filter(Boolean));
+      if (legacyHwSnap) {
+        hwList.push(legacyHwSnap);
+      } else {
+        const hwResp = await fetchWithTimeout(`${epCfg.agentUrl}/hw`, 1100);
+        if (!hwResp.ok) throw new Error("Agent unreachable");
+        hwList.push(await hwResp.json());
       }
+
+      const resolvedInfUrl = rewriteLoopbackToAgentHost(epCfg.inferenceUrl, epCfg.agentUrl);
+      const [pRes, directInf] = await Promise.all([
+        peersList.length > 0
+          ? Promise.all(peersList.map((u) => fetchWithTimeout(`${u}/hw`, 700).then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+          : Promise.resolve([]),
+        (resolvedInfUrl && resolvedInfUrl !== "none")
+          ? probeDirectInference(resolvedInfUrl, slotState).catch(() => inf)
+          : Promise.resolve(inf)
+      ]);
+      hwList.push(...pRes.filter(Boolean));
+      inf = directInf;
       return { hwList, inf };
     }
 
@@ -1334,56 +1559,12 @@
     );
 
     if (epCfg.inferenceUrl && epCfg.inferenceUrl !== "none") {
-      const base = epCfg.inferenceUrl;
-      const [mRes, hRes, hwSettled] = await Promise.all([
-        fetchUrlWithProxyFallback(`${base}/metrics`, slotState, 1300).catch(() => null),
-        fetchUrlWithProxyFallback(`${base}/health`, slotState, 1100).catch(() => null),
+      const [directInf, hwSettled] = await Promise.all([
+        probeDirectInference(epCfg.inferenceUrl, slotState),
         Promise.all(hwPromises)
       ]);
+      inf = directInf;
       hwList = hwSettled.filter(Boolean);
-
-      if (mRes && mRes.ok) {
-        const txt = await mRes.text();
-        inf.reachable = true;
-        if (txt.trimStart().startsWith("{")) {
-          inf.metrics_json = JSON.parse(txt);
-          if (inf.metrics_json.engine || inf.metrics_json.live || inf.metrics_json.hardware) {
-            inf.engine_kind = "strata";
-          }
-        } else {
-          inf.metrics_prom = txt;
-          if (txt.includes("tensorfold:")) inf.engine_kind = "tensorfold";
-          else if (txt.includes("vllm:") || txt.includes("sglang:")) inf.engine_kind = "vllm";
-          else if (txt.includes("llamacpp:")) inf.engine_kind = "llamacpp";
-        }
-      }
-
-      if (inf.engine_kind !== "strata" && hRes && hRes.ok) {
-        const hTxt = await hRes.text();
-        inf.reachable = true;
-        if (hTxt.trimStart().startsWith("{")) {
-          inf.health_json = JSON.parse(hTxt);
-          if (inf.health_json.kv_shard || inf.health_json.max_batch_size || inf.health_json.live) {
-            inf.engine_kind = "tensorfold";
-          }
-        }
-      }
-
-      if (inf.engine_kind !== "strata" && slotState && slotState.modelCachedFor !== base) {
-        slotState.modelCachedFor = base;
-        fetchUrlWithProxyFallback(`${base}/v1/models`, slotState, 1000)
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j) => {
-            const m0 = j && Array.isArray(j.data) && j.data[0];
-            if (m0) {
-              if (m0.max_model_len > 0) slotState.maxContextTokens = m0.max_model_len;
-              if (m0.id && (!slotState.model || slotState.model === "--")) {
-                slotState.model = String(m0.id).split("/").pop().toUpperCase();
-              }
-            }
-          })
-          .catch(() => {});
-      }
 
       if (!inf.reachable && hwList.length === 0) {
         throw new Error("Endpoint unreachable");
@@ -1466,8 +1647,19 @@
 
       if (inf.models_json && Array.isArray(inf.models_json.data) && inf.models_json.data[0]) {
         const m0 = inf.models_json.data[0];
-        if (m0.max_model_len > 0) st.maxContextTokens = m0.max_model_len;
+        const mCtx = m0.max_model_len || (m0.meta && m0.meta.n_ctx) || 0;
+        if (mCtx > 0) st.maxContextTokens = mCtx;
+        if (m0.meta && m0.meta.size > 0) st.modelBytes = m0.meta.size;
+        if (m0.meta && m0.meta.ftype) st.modelFtype = String(m0.meta.ftype);
         if (m0.id) st.model = String(m0.id).split("/").pop().toUpperCase();
+      }
+      if (inf.props_json) {
+        const pr = inf.props_json;
+        const pCtx = pr.default_generation_settings && pr.default_generation_settings.n_ctx;
+        if (pCtx > 0 && !st.maxContextTokens) st.maxContextTokens = pCtx;
+        if (pr.model_ftype && !st.modelFtype) st.modelFtype = String(pr.model_ftype);
+        const pMdl = pr.model_alias || (pr.model_path ? String(pr.model_path).split(/[\\/]/).pop() : "");
+        if (pMdl && (!st.model || st.model === "--")) st.model = String(pMdl).toUpperCase();
       }
 
       // --- CASE A: STRATA ENGINE JSON ---
@@ -1608,15 +1800,425 @@
         return;
       }
 
-      // --- CASE B: TENSORFOLD / VLLM / SGLANG / LLAMA.CPP / AGENT HW-ONLY ---
-      applySlotGaugeLabels(slotIdx);
-      const effGb10 = ((epCfg.hwProfile !== "auto") ? epCfg.hwProfile : st.detectedProfile) === "gb10";
+      // --- CASE B: LLAMA.CPP SERVER (/slots + /metrics + /v1/models + /props) ---
       const promText = inf.metrics_prom || "";
-      const h = inf.health_json || {};
-      const getProm = (regex) => {
-        const m = promText ? promText.match(regex) : null;
+      const NUM_RE = "([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)";
+      const getPromLine = (metricPattern) => {
+        if (!promText) return 0;
+        const re = new RegExp(`(?:^|\\n)(?:${metricPattern})[^\\n]*?\\s+${NUM_RE}(?:\\s|$)`);
+        const m = promText.match(re);
         return m ? parseFloat(m[1]) : 0;
       };
+      const sumPromLines = (metricPattern) => {
+        if (!promText) return 0;
+        const re = new RegExp(`(?:^|\\n)(?:${metricPattern})(?:\\{[^}\\n]*\\})?\\s+${NUM_RE}(?=\\s|$)`, "g");
+        let sum = 0;
+        let m;
+        while ((m = re.exec(promText)) !== null) {
+          const v = parseFloat(m[1]);
+          if (Number.isFinite(v)) sum += v;
+        }
+        return sum;
+      };
+
+      if (inf.engine_kind === "llamacpp" && inf.reachable) {
+        applySlotGaugeLabels(slotIdx);
+        const effGb10 = ((epCfg.hwProfile !== "auto") ? epCfg.hwProfile : st.detectedProfile) === "gb10";
+        const slots = Array.isArray(inf.slots_json) ? inf.slots_json : [];
+        const props = inf.props_json || {};
+
+        const promRunning = getPromLine("llamacpp:requests_processing");
+        const promWaiting = getPromLine("llamacpp:requests_deferred");
+        const running = slots.length > 0
+          ? slots.filter((s) => Boolean(s.is_processing) || s.state === 1 || s.state === 2).length
+          : Math.round(promRunning);
+        const maxAllowed = slots.length > 0
+          ? slots.length
+          : (props.total_slots || Math.max(1, running));
+
+        st.allowedSessions = maxAllowed;
+        st.runningSessions = running;
+        renderSessionLamps(st);
+
+        // 1 Hz live per-slot decode, prefill & KV token tracking (llama.cpp only flushes /metrics counters on request completion)
+        const nowTs = performance.now() / 1000;
+        const slotDt = st.prevLlamaTs > 0 ? (nowTs - st.prevLlamaTs) : 0;
+        if (!st.prevLlamaSlots) st.prevLlamaSlots = {};
+
+        let slotDecRate = 0;
+        let slotPreRate = 0;
+        let sumUsedTok = 0;
+        let sumCtxTok = 0;
+        let anyDecoding = false;
+        let anyPrefilling = false;
+
+        for (const s of slots) {
+          const sid = s.id != null ? s.id : 0;
+          const nt = Array.isArray(s.next_token) && s.next_token[0] ? s.next_token[0] : (s.next_token || {});
+          const nDec = Math.max(0, Number(nt.n_decoded ?? s.n_decoded ?? 0) || 0);
+          const nProc = Math.max(0, Number(s.n_prompt_tokens_processed ?? 0) || 0);
+          const nCache = Math.max(0, Number(s.n_prompt_tokens_cache ?? 0) || 0);
+          const nPromptField = Math.max(0, Number(s.n_prompt_tokens ?? 0) || 0);
+          const sCtx = Math.max(0, Number(s.n_ctx ?? 0) || 0);
+          const busy = Boolean(s.is_processing) || s.state === 1 || s.state === 2;
+          const idTask = s.id_task != null ? s.id_task : -1;
+
+          const basePrompt = (nCache + nProc) > 0 ? (nCache + nProc) : nPromptField;
+          const slotUsed = Math.max(nPromptField, basePrompt + nDec);
+          sumUsedTok += sCtx > 0 ? Math.min(sCtx, slotUsed) : slotUsed;
+          sumCtxTok += sCtx;
+
+          if (busy) {
+            if (nDec > 0 || s.state === 2) anyDecoding = true;
+            else anyPrefilling = true;
+          }
+
+          const prev = st.prevLlamaSlots[sid];
+          if (prev && slotDt >= 0.25 && slotDt <= 10) {
+            if (idTask === prev.idTask) {
+              if (nDec > prev.nDec) slotDecRate += (nDec - prev.nDec) / slotDt;
+              if (nDec === 0 && nProc > prev.nProc) slotPreRate += (nProc - prev.nProc) / slotDt;
+            }
+          }
+          st.prevLlamaSlots[sid] = { idTask, nDec, nProc, slotUsed };
+        }
+        st.prevLlamaTs = nowTs;
+
+        const genTot = getPromLine("llamacpp:tokens_predicted_total");
+        const decSumS = getPromLine("llamacpp:tokens_predicted_seconds_total");
+        const prmTot = getPromLine("llamacpp:prompt_tokens_total"); // excludes cached tokens in llama.cpp
+        const cchTot = getPromLine("llamacpp:prompt_tokens_cached_total");
+        const preSumS = getPromLine("llamacpp:prompt_seconds_total");
+        const promDecGauge = getPromLine("llamacpp:predicted_tokens_seconds");
+        const promPreGauge = getPromLine("llamacpp:prompt_tokens_seconds");
+        const nTokMax = getPromLine("llamacpp:n_tokens_max");
+
+        const promDt = st.prevPromTs > 0 ? (nowTs - st.prevPromTs) : 0;
+        let promDecDeltaRate = 0;
+        let promPreDeltaRate = 0;
+        if (st.prevPromGenTok != null && promDt >= 0.25) {
+          const dGen = genTot - st.prevPromGenTok;
+          const dDecS = decSumS - (st.prevPromDecS || 0);
+          if (dGen > 0) promDecDeltaRate = dDecS > 0.005 ? (dGen / dDecS) : (dGen / promDt);
+
+          const dPrm = prmTot - (st.prevPromPrmTok || 0);
+          const dPreS = preSumS - (st.prevPromPreS || 0);
+          if (dPrm > 0) promPreDeltaRate = dPreS > 0.002 ? (dPrm / dPreS) : (dPrm / promDt);
+        }
+        st.prevPromGenTok = genTot;
+        st.prevPromDecS = decSumS;
+        st.prevPromPrmTok = prmTot;
+        st.prevPromPreS = preSumS;
+        st.prevPromTs = nowTs;
+
+        const avgDec = (decSumS > 0 && genTot > 0) ? (genTot / decSumS) : 0;
+        const avgPre = (preSumS > 0 && prmTot > 0) ? (prmTot / preSumS) : 0;
+
+        const liveDec = slotDecRate > 0
+          ? slotDecRate
+          : (promDecDeltaRate > 0 ? promDecDeltaRate : (anyDecoding ? (promDecGauge || st.lastDecTks || avgDec) : 0));
+        const livePre = slotPreRate > 0
+          ? slotPreRate
+          : (promPreDeltaRate > 0 ? promPreDeltaRate : (anyPrefilling ? (promPreGauge || st.lastPreTks || avgPre) : 0));
+
+        if (liveDec > 0) {
+          st.lastDecTks = liveDec;
+          st.peakDecTks = Math.max(st.peakDecTks || 0, liveDec);
+        }
+        if (promDecGauge > 0 && !ignorePeaks) st.peakDecTks = Math.max(st.peakDecTks || 0, promDecGauge);
+
+        if (livePre > 0) {
+          st.lastPreTks = livePre;
+          st.peakPreTks = Math.max(st.peakPreTks || 0, livePre);
+        }
+        if (promPreGauge > 0 && !ignorePeaks) st.peakPreTks = Math.max(st.peakPreTks || 0, promPreGauge);
+
+        // 1. TK/S
+        const curTks = liveDec > 0
+          ? liveDec
+          : (anyPrefilling ? 0 : (holdLastOnIdle ? (st.lastDecTks || promDecGauge || avgDec) : 0));
+        const peakTks = Math.max(curTks, st.peakDecTks || 0, ignorePeaks ? 0 : Math.max(promDecGauge, avgDec));
+        updateGaugeValue(`${pfx}_tks`, curTks, peakTks, liveDec > 0 || anyDecoding);
+
+        // 2. KV USE (%)
+        const effCtx = sumCtxTok > 0 ? sumCtxTok : (st.maxContextTokens || 0);
+        if (effCtx > 0) st.maxContextTokens = effCtx;
+        let kvPct = 0;
+        if (effCtx > 0 && sumUsedTok > 0) {
+          kvPct = Math.min(100, (sumUsedTok / effCtx) * 100);
+        } else {
+          const ratio = getPromLine("llamacpp:kv_cache_usage_ratio");
+          kvPct = Math.min(100, ratio <= 1.001 ? ratio * 100 : ratio);
+        }
+        const peakKv = (!ignorePeaks && effCtx > 0 && nTokMax > 0) ? Math.min(100, (nTokMax / effCtx) * 100) : null;
+        updateGaugeValue(`${pfx}_kv`, kvPct, peakKv, running > 0);
+
+        // 3. PREFILL
+        const curPre = livePre > 0
+          ? livePre
+          : (holdLastOnIdle ? (st.lastPreTks || promPreGauge || avgPre) : 0);
+        const peakPre = Math.max(curPre, st.peakPreTks || 0, ignorePeaks ? 0 : Math.max(promPreGauge, avgPre));
+        updateGaugeValue(`${pfx}_prefill`, curPre, peakPre, livePre > 0 || anyPrefilling);
+
+        // 4, 5, 6. Hardware Sensors (fuses optional HW agent on target node if available)
+        const isGen = running > 0 || liveDec > 0 || livePre > 0;
+        const avgGpu = agHw ? agHw.avgGpu : Math.min(100, (running / Math.max(1, maxAllowed)) * 100);
+        const bwGb = effGb10 ? (agHw ? agHw.maxRoce : 0) : (agHw ? agHw.maxPcie : 0);
+        const maxTemp = agHw ? agHw.maxTemp : 0;
+        updateGaugeValue(`${pfx}_gpuload`, avgGpu, null, isGen);
+        updateGaugeValue(`${pfx}_bw`, bwGb, null, isGen);
+        updateTemperatureGauge(st, agHw?.cpuTemp, maxTemp, null, isGen);
+
+        st.ok = true;
+        st.engineName = "LLAMA.CPP";
+        st.ctx = effCtx > 0 ? `${Math.round(effCtx / 1024)}K CTX` : "";
+
+        if (agHw && agHw.vTot > 0) {
+          st.memLabel = effGb10 ? "UNIFIED<br>MEMORY" : "VRAM<br>ALLOCATION";
+          st.memVal = `${(agHw.vUsed / 1073741824).toFixed(1)}/${(agHw.vTot / 1073741824).toFixed(1)} GB`;
+        } else if (st.modelBytes > 0) {
+          st.memLabel = "MODEL<br>FOOTPRINT";
+          st.memVal = `${(st.modelBytes / 1073741824).toFixed(1)} GB`;
+        } else {
+          st.memLabel = effGb10 ? "UNIFIED<br>MEMORY" : "VRAM<br>ALLOCATION";
+          st.memVal = "--";
+        }
+
+        st.pwrVal = agHw && agHw.sumPwr > 0
+          ? (agHw.count > 1 ? `${Math.round(agHw.sumPwr)} W (${agHw.count}x)` : (agHw.sumLim > 0 ? `${Math.round(agHw.sumPwr)}/${Math.round(agHw.sumLim)} W` : `${Math.round(agHw.sumPwr)} W`))
+          : `${running}/${maxAllowed} ACT`;
+
+        const fmtTok = (n) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(Math.round(n));
+        if (effCtx > 0) {
+          st.stat3Label = "CONTEXT<br>TOKENS";
+          st.stat3Val = `${fmtTok(sumUsedTok)}/${Math.round(effCtx / 1024)}K`;
+        } else {
+          st.stat3Label = "KV CACHE<br>USAGE";
+          st.stat3Val = `${Math.round(kvPct)} %`;
+        }
+
+        const draftTok = getPromLine("llamacpp:spec_decode_num_draft_tokens_total");
+        const accTok = getPromLine("llamacpp:spec_decode_num_accepted_tokens_total");
+        st.stat4Label = "MTP DRAFT<br>ACCEPT";
+        st.stat4Val = draftTok > 0 ? `${((accTok / draftTok) * 100).toFixed(1)} %` : "-- %";
+
+        const totPromptAll = prmTot + cchTot;
+        st.stat5Label = "PREFIX<br>CACHE HIT";
+        st.stat5Val = totPromptAll > 0 && cchTot > 0 ? `${((cchTot / totPromptAll) * 100).toFixed(1)} %` : "-- %";
+
+        if (agHw && (agHw.cpuPct != null || agHw.ramUsed > 0)) {
+          st.stat6Label = "HOST CPU<br>&amp; RAM";
+          st.stat6Val = `${agHw.cpuPct != null ? Math.round(agHw.cpuPct) : "--"}% · ${agHw.ramUsed ? (agHw.ramUsed / 1073741824).toFixed(0) : "--"} GB`;
+        } else if (promWaiting > 0) {
+          st.stat6Label = "DEFERRED<br>QUEUE";
+          st.stat6Val = `${Math.round(promWaiting)}`;
+        } else {
+          st.stat6Label = "PARALLEL<br>SLOTS";
+          st.stat6Val = `${running}/${maxAllowed}`;
+        }
+
+        const hwSummary = agHw ? `${agHw.gpuName} · ${agHw.tempsSummary}` : st.engineName;
+        const busSummary = effGb10 ? "RDMA FABRIC" : (agHw && agHw.pcieGen ? `PCIE GEN${agHw.pcieGen} x${agHw.pcieWidth || 16}` : "");
+        st.plaqueText = [
+          epCfg.name || hwSummary,
+          "LLAMA.CPP",
+          st.model !== "--" ? st.model : "",
+          st.modelFtype || "",
+          st.ctx,
+          agHw ? agHw.tempsSummary : "",
+          busSummary
+        ].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+
+        st.tks = liveDec > 0 ? liveDec : (anyDecoding ? curTks : 0);
+        st.gpu = avgGpu;
+        st.led = anyPrefilling ? "read" : isGen ? "gen" : "ok";
+        return;
+      }
+
+      // --- CASE C: VLLM ENGINE (V1 & V0 PROMETHEUS + CACHE_CONFIG_INFO + /V1/MODELS) ---
+      if (inf.engine_kind === "vllm" && inf.reachable && promText.includes("vllm:")) {
+        applySlotGaugeLabels(slotIdx);
+        const effGb10 = ((epCfg.hwProfile !== "auto") ? epCfg.hwProfile : st.detectedProfile) === "gb10";
+        const cacheCfg = parseVllmCacheConfig(promText);
+
+        const running = Math.round(sumPromLines("vllm:num_requests_running"));
+        const waiting = Math.round(sumPromLines("vllm:num_requests_waiting"));
+        const baseConc = cacheCfg.maxConc || (effGb10 ? 4 : 1);
+        const maxAllowed = Math.max(baseConc, running);
+
+        st.allowedSessions = maxAllowed;
+        st.runningSessions = running;
+        renderSessionLamps(st);
+
+        const genTot = sumPromLines("vllm:generation_tokens_total");
+        const itlSumS = sumPromLines("vllm:inter_token_latency_seconds_sum");
+        const reqDecSumS = sumPromLines("vllm:request_decode_time_seconds_sum");
+        const reqGenSum = sumPromLines("vllm:request_generation_tokens_sum");
+
+        const prmAll = sumPromLines("vllm:prompt_tokens_total");
+        const cchTok = sumPromLines("vllm:prompt_tokens_cached_total") || sumPromLines("vllm:prefix_cache_hits_total");
+        const localCompMatch = getPromLine('vllm:prompt_tokens_by_source_total\\{[^}\\n]*source="local_compute"');
+        const compPrmTot = localCompMatch > 0 ? localCompMatch : Math.max(0, prmAll - cchTok);
+
+        const ttftSumS = sumPromLines("vllm:time_to_first_token_seconds_sum");
+        const reqQueueSumS = sumPromLines("vllm:request_queue_time_seconds_sum");
+        const reqPreSumS = sumPromLines("vllm:request_prefill_time_seconds_sum");
+        const reqPreKvTok = sumPromLines("vllm:request_prefill_kv_computed_tokens_sum");
+
+        const nowTs = performance.now() / 1000;
+        const promDt = st.prevPromTs > 0 ? (nowTs - st.prevPromTs) : 0;
+        let liveDec = 0;
+        let livePre = 0;
+
+        if (st.prevPromGenTok != null && promDt >= 0.25) {
+          const dGen = Math.max(0, genTot - st.prevPromGenTok);
+          const dItlS = Math.max(0, itlSumS - (st.prevVllmItlS || 0));
+          if (dGen > 0) {
+            const decDenom = (dItlS > 0.005 && dItlS < promDt) ? dItlS : promDt;
+            liveDec = dGen / decDenom;
+          }
+
+          const dCompPrm = Math.max(0, compPrmTot - (st.prevVllmCompPrm != null ? st.prevVllmCompPrm : compPrmTot));
+          const dTtftS = Math.max(0, ttftSumS - (st.prevVllmTtftS || 0));
+          const dReqPreS = Math.max(0, reqPreSumS - (st.prevPromPreS || 0));
+          if (dCompPrm > 0) {
+            const dPreTime = dReqPreS > 0.005 ? dReqPreS : (dTtftS > 0.005 ? dTtftS : 0);
+            livePre = dPreTime > 0.005 ? (dCompPrm / dPreTime) : (dCompPrm / promDt);
+          }
+        }
+
+        st.prevPromGenTok = genTot;
+        st.prevVllmItlS = itlSumS;
+        st.prevVllmCompPrm = compPrmTot;
+        st.prevVllmTtftS = ttftSumS;
+        st.prevPromPreS = reqPreSumS;
+        st.prevPromTs = nowTs;
+
+        const avgDec = (itlSumS > 0 && genTot > 0)
+          ? (genTot / itlSumS)
+          : ((reqDecSumS > 0 && reqGenSum > 0) ? (reqGenSum / reqDecSumS) : 0);
+        const avgPre = (reqPreSumS > 0 && reqPreKvTok > 0)
+          ? (reqPreKvTok / reqPreSumS)
+          : ((ttftSumS > reqQueueSumS + 0.01 && compPrmTot > 0)
+              ? (compPrmTot / (ttftSumS - reqQueueSumS))
+              : ((reqPreSumS > 0 && compPrmTot > 0) ? (compPrmTot / reqPreSumS) : 0));
+
+        if (liveDec > 0) {
+          st.lastDecTks = liveDec;
+          st.peakDecTks = Math.max(st.peakDecTks || 0, liveDec);
+        }
+        if (livePre > 0) {
+          st.lastPreTks = livePre;
+          st.peakPreTks = Math.max(st.peakPreTks || 0, livePre);
+        }
+
+        const isPrefillingNow = running > 0 && liveDec === 0 && livePre > 0;
+        const isGen = running > 0 || liveDec > 0 || livePre > 0;
+
+        // 1. TK/S
+        const curTks = liveDec > 0
+          ? liveDec
+          : (isPrefillingNow ? 0 : (holdLastOnIdle ? (st.lastDecTks || avgDec) : 0));
+        const peakTks = Math.max(curTks, st.peakDecTks || 0, ignorePeaks ? 0 : avgDec);
+        updateGaugeValue(`${pfx}_tks`, curTks, peakTks, liveDec > 0);
+
+        // 2. KV USE (%)
+        const kvRatio = getPromLine("vllm:kv_cache_usage_perc|vllm:gpu_cache_usage_perc");
+        const kvPct = Math.min(100, kvRatio <= 1.001 ? kvRatio * 100 : kvRatio);
+        st.peakKvPct = ignorePeaks ? kvPct : Math.max(st.peakKvPct || 0, kvPct);
+        updateGaugeValue(`${pfx}_kv`, kvPct, st.peakKvPct, isGen);
+
+        // 3. PREFILL
+        const curPre = livePre > 0 ? livePre : (holdLastOnIdle ? (st.lastPreTks || avgPre) : 0);
+        const peakPre = Math.max(curPre, st.peakPreTks || 0, ignorePeaks ? 0 : avgPre);
+        updateGaugeValue(`${pfx}_prefill`, curPre, peakPre, livePre > 0);
+
+        // 4, 5, 6. Hardware Sensors
+        const avgGpu = agHw ? agHw.avgGpu : Math.min(100, (running / Math.max(1, maxAllowed)) * 100);
+        const bwGb = effGb10 ? (agHw ? agHw.maxRoce : 0) : (agHw ? agHw.maxPcie : 0);
+        const maxTemp = agHw ? agHw.maxTemp : 0;
+        updateGaugeValue(`${pfx}_gpuload`, avgGpu, null, isGen);
+        updateGaugeValue(`${pfx}_bw`, bwGb, null, isGen);
+        updateTemperatureGauge(st, agHw?.cpuTemp, maxTemp, null, isGen);
+
+        st.ok = true;
+        st.engineName = "VLLM";
+        st.ctx = st.maxContextTokens > 0 ? `${Math.round(st.maxContextTokens / 1024)}K CTX` : "";
+
+        if (agHw && agHw.vTot > 0) {
+          st.memLabel = effGb10 ? "UNIFIED<br>MEMORY" : "VRAM<br>ALLOCATION";
+          st.memVal = `${(agHw.vUsed / 1073741824).toFixed(1)}/${(agHw.vTot / 1073741824).toFixed(1)} GB`;
+        } else if (cacheCfg.kvPoolTokens > 0) {
+          st.memLabel = "KV POOL<br>CAPACITY";
+          st.memVal = `${Math.round(cacheCfg.kvPoolTokens / 1024)}K`;
+        } else {
+          st.memLabel = effGb10 ? "UNIFIED<br>MEMORY" : "VRAM<br>ALLOCATION";
+          st.memVal = "--";
+        }
+
+        st.pwrVal = agHw && agHw.sumPwr > 0
+          ? (agHw.count > 1 ? `${Math.round(agHw.sumPwr)} W (${agHw.count}x)` : (agHw.sumLim > 0 ? `${Math.round(agHw.sumPwr)}/${Math.round(agHw.sumLim)} W` : `${Math.round(agHw.sumPwr)} W`))
+          : `${running}/${maxAllowed} ACT`;
+
+        const fmtTok = (n) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(Math.round(n));
+        if (cacheCfg.kvPoolTokens > 0) {
+          const usedKvTok = Math.round((kvPct / 100) * cacheCfg.kvPoolTokens);
+          st.stat3Label = "KV POOL<br>TOKENS";
+          st.stat3Val = `${fmtTok(usedKvTok)}/${Math.round(cacheCfg.kvPoolTokens / 1024)}K`;
+        } else {
+          st.stat3Label = "KV CACHE<br>USAGE";
+          st.stat3Val = `${Math.round(kvPct)} %`;
+        }
+
+        const draftTok = sumPromLines("vllm:spec_decode_num_draft_tokens_total");
+        const accTok = sumPromLines("vllm:spec_decode_num_accepted_tokens_total");
+        const v0AccRate = getPromLine("vllm:spec_decode_draft_acceptance_rate");
+        st.stat4Label = "MTP DRAFT<br>ACCEPT";
+        st.stat4Val = draftTok > 0
+          ? `${((accTok / draftTok) * 100).toFixed(1)} %`
+          : (v0AccRate > 0 ? `${(v0AccRate <= 1 ? v0AccRate * 100 : v0AccRate).toFixed(1)} %` : "-- %");
+
+        const pcQueries = sumPromLines("vllm:prefix_cache_queries_total") || sumPromLines("vllm:gpu_prefix_cache_queries_total") || prmAll;
+        const pcHits = sumPromLines("vllm:prefix_cache_hits_total") || sumPromLines("vllm:gpu_prefix_cache_hits_total") || cchTok;
+        st.stat5Label = "PREFIX<br>CACHE HIT";
+        st.stat5Val = pcQueries > 0 && pcHits > 0 ? `${((pcHits / pcQueries) * 100).toFixed(1)} %` : "-- %";
+
+        if (agHw && (agHw.cpuPct != null || agHw.ramUsed > 0)) {
+          st.stat6Label = "HOST CPU<br>&amp; RAM";
+          st.stat6Val = `${agHw.cpuPct != null ? Math.round(agHw.cpuPct) : "--"}% · ${agHw.ramUsed ? (agHw.ramUsed / 1073741824).toFixed(0) : "--"} GB`;
+        } else if (waiting > 0) {
+          st.stat6Label = "WAITING<br>QUEUE";
+          st.stat6Val = `${waiting}`;
+        } else {
+          const doneReqs = Math.round(sumPromLines("vllm:request_success_total"));
+          st.stat6Label = "REQUESTS<br>SERVED";
+          st.stat6Val = `${doneReqs}`;
+        }
+
+        const hwSummary = agHw ? `${agHw.gpuName} · ${agHw.tempsSummary}` : st.engineName;
+        const busSummary = effGb10 ? "RDMA FABRIC" : (agHw && agHw.pcieGen ? `PCIE GEN${agHw.pcieGen} x${agHw.pcieWidth || 16}` : "");
+        const poolSummary = cacheCfg.kvPoolTokens > 0 ? `${Math.round(cacheCfg.kvPoolTokens / 1024)}K KV POOL${cacheCfg.cacheDtype ? ` (${cacheCfg.cacheDtype})` : ""}` : "";
+        st.plaqueText = [
+          epCfg.name || hwSummary,
+          "VLLM",
+          st.model !== "--" ? st.model : "",
+          st.ctx,
+          poolSummary,
+          agHw ? agHw.tempsSummary : "",
+          busSummary
+        ].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+
+        st.tks = liveDec;
+        st.gpu = avgGpu;
+        st.led = isPrefillingNow ? "read" : isGen ? "gen" : "ok";
+        return;
+      }
+
+      // --- CASE D: TENSORFOLD / SGLANG / AGENT HW-ONLY ---
+      applySlotGaugeLabels(slotIdx);
+      const effGb10 = ((epCfg.hwProfile !== "auto") ? epCfg.hwProfile : st.detectedProfile) === "gb10";
+      const h = inf.health_json || {};
+      const getProm = (metricPattern) => getPromLine(metricPattern);
 
       if (inf.reachable) {
         const live = h.live || {};
@@ -1628,10 +2230,10 @@
 
         let running = live.connections != null
           ? live.connections
-          : getProm(/(?:tensorfold:requests_running|vllm:num_requests_running|sglang:num_running_reqs)\S*\s+([0-9.]+)/);
+          : getProm("tensorfold:requests_running|vllm:num_requests_running|sglang:num_running_reqs");
         const waiting = live.waiting != null
           ? live.waiting
-          : getProm(/(?:tensorfold:requests_waiting|vllm:num_requests_waiting)\S*\s+([0-9.]+)/);
+          : getProm("tensorfold:requests_waiting|vllm:num_requests_waiting");
 
         let maxAllowed = h.max_batch_size || h.max_num_seqs || 0;
         if (Array.isArray(inf.slots_json) && inf.slots_json.length > 0) {
@@ -1648,9 +2250,9 @@
         let liveDec = live.decode_tokens_per_second || 0;
         let livePre = live.prefill_tokens_per_second || 0;
 
-        const genTot = h.generation_tokens_total ?? getProm(/(?:tensorfold:generation_tokens_total|vllm:generation_tokens_total|llamacpp:tokens_predicted_total)\S*\s+([0-9.]+)/);
-        const prmTot = h.prompt_tokens_total ?? getProm(/(?:tensorfold:prompt_tokens_total|vllm:prompt_tokens_total|llamacpp:prompt_tokens_total)\S*\s+([0-9.]+)/);
-        const cchTot = h.cached_tokens_total ?? getProm(/(?:tensorfold:prompt_tokens_cached_total|vllm:gpu_prefix_cache_hits_total)\S*\s+([0-9.]+)/);
+        const genTot = h.generation_tokens_total ?? getProm("tensorfold:generation_tokens_total|vllm:generation_tokens_total|llamacpp:tokens_predicted_total");
+        const prmTot = h.prompt_tokens_total ?? getProm("tensorfold:prompt_tokens_total|vllm:prompt_tokens_total|llamacpp:prompt_tokens_total");
+        const cchTot = h.cached_tokens_total ?? getProm("tensorfold:prompt_tokens_cached_total|vllm:gpu_prefix_cache_hits_total");
 
         const nowTs = performance.now() / 1000;
         if (liveDec === 0 && st.prevPromGenTok != null && nowTs > st.prevPromTs) {
@@ -1667,8 +2269,8 @@
         if (liveDec > 0) st.lastDecTks = liveDec;
         if (livePre > 0) st.lastPreTks = livePre;
 
-        const decSumS = getProm(/(?:tensorfold:request_decode_seconds_sum|vllm:request_decode_time_seconds_sum)\S*\s+([0-9.]+)/);
-        const preSumS = getProm(/(?:tensorfold:request_prefill_seconds_sum|vllm:request_prefill_time_seconds_sum)\S*\s+([0-9.]+)/);
+        const decSumS = getProm("tensorfold:request_decode_seconds_sum|vllm:request_decode_time_seconds_sum");
+        const preSumS = getProm("tensorfold:request_prefill_seconds_sum|vllm:request_prefill_time_seconds_sum");
         const avgDec = decSumS > 0 && genTot > 0 ? genTot / decSumS : 0;
         const avgPre = preSumS > 0 && prmTot > cchTot ? (prmTot - cchTot) / preSumS : 0;
         const isGen = liveDec > 0 || running > 0;
@@ -1691,7 +2293,7 @@
           });
           kvPct = Math.min(100, (usedRows / (partRows * perPart.length)) * 100);
         } else {
-          const ratio = getProm(/(?:tensorfold:kv_cache_usage_ratio|vllm:gpu_cache_usage_perc|vllm:kv_cache_usage_perc|llamacpp:kv_cache_usage_ratio)\S*\s+([0-9.]+)/);
+          const ratio = getProm("tensorfold:kv_cache_usage_ratio|vllm:gpu_cache_usage_perc|vllm:kv_cache_usage_perc|llamacpp:kv_cache_usage_ratio");
           kvPct = Math.min(100, ratio <= 1.001 ? ratio * 100 : ratio);
         }
         updateGaugeValue(`${pfx}_kv`, kvPct, null, isGen);
@@ -1729,8 +2331,8 @@
         st.stat3Label = perPart.length >= 2 ? "KV SHARD<br>N0 / N1" : "KV CACHE<br>USAGE";
         st.stat3Val = perPart.length >= 2 ? `${n0Pct}% · ${n1Pct}%` : `${Math.round(kvPct)} %`;
 
-        const mtpDraft = getProm(/tensorfold:mtp_drafted_total\s+([0-9.]+)/);
-        const mtpAcc = getProm(/tensorfold:mtp_accepted_total\s+([0-9.]+)/);
+        const mtpDraft = getProm("tensorfold:mtp_drafted_total");
+        const mtpAcc = getProm("tensorfold:mtp_accepted_total");
         st.stat4Label = "MTP DRAFT<br>ACCEPT";
         st.stat4Val = mtpDraft > 0 ? `${((mtpAcc / mtpDraft) * 100).toFixed(1)} %` : "-- %";
 
@@ -1829,6 +2431,8 @@
       setCell(6, s.stat6Label, s.stat6Val);
     }
     Kesselhaus.renderMetrics(metrics);
+    const { tags, captions } = buildEndpointTagsAndCaptions();
+    Kesselhaus.setCaptions(tags, captions);
     const status = isDual ? [s0.plaqueText, s1.plaqueText].join(" · ") : (targetSys === "ep2" ? s1 : s0).plaqueText;
     Kesselhaus.setStatus(status);
   }
@@ -1974,8 +2578,8 @@
     for (let i = 0; i < 2; i++) {
       const ep = appConfig.endpoints[i];
       document.getElementById(`ep${i}-enabled`).checked = Boolean(ep.enabled);
-      document.getElementById(`ep${i}-tag`).value = ep.tag || `SLOT${i + 1}`;
-      document.getElementById(`ep${i}-name`).value = ep.name && !ep.name.includes("(Unconfigured)") ? ep.name : "";
+      document.getElementById(`ep${i}-tag`).value = ep.tag || `SYS${i + 1}`;
+      document.getElementById(`ep${i}-name`).value = ep.name && !/\((?:Unconfigured|Not Configured)\)/i.test(ep.name) ? ep.name : "";
       document.getElementById(`ep${i}-profile`).value = ep.hwProfile || "auto";
       document.getElementById(`ep${i}-mode`).value = ep.connMode || "agent";
       document.getElementById(`ep${i}-agent-url`).value = ep.agentUrl || "";
@@ -2035,16 +2639,36 @@
       if (inf && inf.reachable) {
         let mdl = "";
         let sess = 1;
+        let extra = "";
+        const m0 = inf.models_json && Array.isArray(inf.models_json.data) ? inf.models_json.data[0] : null;
         if (inf.metrics_json && inf.metrics_json.engine) {
           mdl = inf.metrics_json.engine.model || "";
           sess = inf.metrics_json.engine.max_batch_size || inf.metrics_json.engine.n_parallel || 1;
-        } else if (inf.health_json) {
-          mdl = inf.health_json.model || "";
-          sess = inf.health_json.max_batch_size || 4;
-        } else if (inf.models_json && Array.isArray(inf.models_json.data) && inf.models_json.data[0]) {
-          mdl = inf.models_json.data[0].id || "";
+        } else if (inf.engine_kind === "llamacpp") {
+          mdl = (m0 && m0.id) || (inf.props_json && inf.props_json.model_alias) || "";
+          sess = Array.isArray(inf.slots_json) && inf.slots_json.length > 0
+            ? inf.slots_json.length
+            : ((inf.props_json && inf.props_json.total_slots) || 1);
+          const ctx = (Array.isArray(inf.slots_json) && inf.slots_json[0] && inf.slots_json[0].n_ctx)
+            || (m0 && m0.meta && m0.meta.n_ctx)
+            || (inf.props_json && inf.props_json.default_generation_settings && inf.props_json.default_generation_settings.n_ctx)
+            || 0;
+          if (ctx > 0) extra = ` · ${Math.round(ctx / 1024)}K ctx`;
+        } else if (inf.engine_kind === "vllm") {
+          mdl = (m0 && m0.id) || "";
+          const cacheCfg = parseVllmCacheConfig(inf.metrics_prom || "");
+          sess = cacheCfg.maxConc || 1;
+          const ctx = (m0 && m0.max_model_len) || 0;
+          const pool = cacheCfg.kvPoolTokens > 0 ? `${Math.round(cacheCfg.kvPoolTokens / 1024)}K KV pool` : "";
+          const metaParts = [ctx > 0 ? `${Math.round(ctx / 1024)}K ctx` : "", pool].filter(Boolean);
+          if (metaParts.length) extra = ` · ${metaParts.join(" · ")}`;
+        } else {
+          if (inf.health_json && inf.health_json.model) mdl = inf.health_json.model;
+          else if (m0 && m0.id) mdl = m0.id;
+          sess = (inf.health_json && inf.health_json.max_batch_size) || 1;
         }
-        parts.push(`Engine: ${(inf.engine_kind || "online").toUpperCase()}${mdl ? ` (${mdl})` : ""} · ${sess} Max Sessions`);
+        const engTitle = inf.engine_kind === "llamacpp" ? "LLAMA.CPP" : (inf.engine_kind || "online").toUpperCase();
+        parts.push(`Engine: ${engTitle}${mdl ? ` (${mdl}${extra})` : ""} · ${sess} Max Session${sess === 1 ? "" : "s"}`);
       } else if (ag) {
         parts.push("HW Agent Online (no local inference server detected)");
       }
@@ -2245,8 +2869,8 @@
 
   function resetPeaks() {
     ignorePeaks = true;
-    slotStates[0].lastDecTks = 0; slotStates[0].lastPreTks = 0;
-    slotStates[1].lastDecTks = 0; slotStates[1].lastPreTks = 0;
+    slotStates[0].lastDecTks = 0; slotStates[0].lastPreTks = 0; slotStates[0].peakDecTks = 0; slotStates[0].peakPreTks = 0; slotStates[0].peakKvPct = 0;
+    slotStates[1].lastDecTks = 0; slotStates[1].lastPreTks = 0; slotStates[1].peakDecTks = 0; slotStates[1].peakPreTks = 0; slotStates[1].peakKvPct = 0;
     for (const id in gauges) {
       const g = gauges[id];
       g.maxTarget = g.curTarget;

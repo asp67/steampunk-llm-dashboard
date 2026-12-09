@@ -61,19 +61,14 @@ html, body { padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   .photo-actuator { transition: none; }
 }
-.photo-plate-title {
+.photo-brass-text {
   text-anchor: middle;
-  fill: #25180e;
-  font: bold 13px Georgia, serif;
-  letter-spacing: .55px;
-  filter: drop-shadow(0 1px 0 #d9b685a8);
-}
-.photo-plate-position {
-  text-anchor: middle;
-  fill: #dac097;
-  font: bold 14px Georgia, serif;
-  letter-spacing: .35px;
-  filter: drop-shadow(0 1px 1px #0e0805);
+  fill: #1c1108;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  font-variant-numeric: lining-nums;
+  letter-spacing: .65px;
+  filter: drop-shadow(0 .8px 0 #e3c594b5);
 }
 .photo-control-light { opacity: 0; transition: opacity 95ms ease-out; }
 .photo-control-lamp[data-lit="true"] .photo-control-light { opacity: 1; }

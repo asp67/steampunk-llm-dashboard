@@ -4,7 +4,7 @@ const Kesselhaus = (() => {
   const originalHeight = 1024;
   const lowerPanelY = 818;
   const manifoldY = 705;
-  const singlePad = 30;
+  const singlePad = 36;
   const sessionWell = [167, 852, 294, 94];
   const dualViews = new Set(["dual6", "all12"]);
   const rotaryControls = new Set(["source", "dials"]);
@@ -15,10 +15,12 @@ const Kesselhaus = (() => {
   ];
   const svgNS = "http://www.w3.org/2000/svg";
   const footerReadouts = [[1052, 881, 80, 36], [1169, 881, 80, 36], [1286, 881, 79, 36]];
-  const controlAxisY = 144;
-  const knobOuterRadius = 48.5;
-  const leverBaseRadiusX = 24;
-  const leverBaseOffsetX = 1;
+  const controlAxisY = 150;
+  const knobScale = 0.745;
+  const leverScale = 0.80;
+  const knobOuterRadius = 48.5 * knobScale;
+  const leverBaseRadiusX = 24 * leverScale;
+  const leverBaseOffsetX = 0.8;
   // Exact footprints & immediately adjacent left/right clean metal spans for each original photographed control
   const originalControls = [
     { cx: 265, cy: 137, rx: 57, ry: 50, left: [136, 83, 72, 111], right: [328, 83, 74, 111] },
@@ -30,16 +32,18 @@ const Kesselhaus = (() => {
     { cx: 1280, cy: 137, rx: 57, ry: 50, left: [1156, 83, 70, 111], right: [1338, 83, 68, 111] }
   ];
   const controls = [
-    { id: "source", center: 150, label: "Source", title: "SOURCE", positions: ["SYS1", "SYS2", "BOTH"] },
-    { id: "idle", center: 372, label: "Idle zero", title: "IDLE ZERO" },
-    { id: "reset", center: 594, label: "Reset peaks", title: "RESET MAX" },
-    { id: "dials", center: 816, label: "Dial count", title: "GAUGES", positions: ["3", "6", "12"] },
-    { id: "simulate", center: 1038, label: "Simulation", title: "SIMULATE" },
-    { id: "setup", center: 1260, label: "Setup", title: "SETUP" }
+    { id: "source", center: 166, label: "Source", title: "SOURCE", positions: ["SYS1", "SYS2", "BOTH"] },
+    { id: "idle", center: 394, label: "Idle zero", title: "IDLE ZERO" },
+    { id: "reset", center: 616, label: "Reset peaks", title: "RESET MAX" },
+    { id: "dials", center: 838, label: "Dial count", title: "GAUGES", positions: ["3", "6", "12"] },
+    { id: "simulate", center: 1062, label: "Simulation", title: "SIMULATE" },
+    { id: "setup", center: 1286, label: "Setup", title: "SETUP" }
   ];
   let svg;
   let live;
   let currentView;
+  let currentTarget = "ep1";
+  let lastCaptionsKey = "";
   let metricGroup = 0;
   let lastMetrics = [];
 
@@ -88,9 +92,9 @@ const Kesselhaus = (() => {
           <rect x="64" y="${691 + singlePad}" width="1330" height="16" fill="url(#photo-six-seam-fade)"/>
           <rect x="64" y="${706 + singlePad}" width="1330" height="300" fill="#fff"/>
         </mask>
-        <mask id="photo-single-header-mask" maskUnits="userSpaceOnUse" x="64" y="206" width="1330" height="64">
-          <rect x="64" y="206" width="1330" height="42" fill="#fff"/>
-          <rect x="64" y="248" width="1330" height="18" fill="url(#photo-top-iron-fade)"/>
+        <mask id="photo-single-header-mask" maskUnits="userSpaceOnUse" x="64" y="206" width="1330" height="${34 + singlePad}">
+          <rect x="64" y="206" width="1330" height="${12 + singlePad}" fill="#fff"/>
+          <rect x="64" y="${218 + singlePad}" width="1330" height="18" fill="url(#photo-top-iron-fade)"/>
           <g fill="#000" filter="url(#photo-feather-2)">
             ${meters.map(({ x }) => `<rect x="${x - 112}" y="${207 + singlePad}" width="224" height="36" rx="8"/>`).join("")}
           </g>
@@ -290,8 +294,8 @@ const Kesselhaus = (() => {
         </g>
         ${controls.map(({ id, center, label }) => {
           const rotary = rotaryControls.has(id);
-          const w = rotary ? 104 : 62;
-          const h = rotary ? 104 : 94;
+          const w = rotary ? 80 : 54;
+          const h = rotary ? 76 : 74;
           return `<foreignObject x="${center - w/2}" y="${controlAxisY - h/2}" width="${w}" height="${h}">
             <button xmlns="http://www.w3.org/1999/xhtml" id="photo-control-${id}" class="photo-control"
               type="button" aria-label="${label}"></button>
@@ -307,6 +311,7 @@ const Kesselhaus = (() => {
         bind[id]();
       });
     }
+    flipActuator("reset", false);
     setSetupOpen(false);
     for (const item of svg.querySelectorAll(".photo-stat")) {
       item.addEventListener("click", cycleMetrics);
@@ -319,32 +324,88 @@ const Kesselhaus = (() => {
     }
   }
 
-  function plateMarkup({ id, center, title, positions }) {
-    const edge = rotaryControls.has(id) ? knobOuterRadius : leverBaseOffsetX + leverBaseRadiusX;
-    const lampX = 20;
-    const textX = id === "source" ? 64 : 52;
-    const rows = positions ? positions.map((label, i) => {
-      const y = (i - (positions.length - 1)/2) * 21;
-      return `${lampMarkup(lampX, y, i)}
-        <text class="photo-plate-position" id="photo-pos-${id}-${i}" x="${textX}" y="${y+4.5}">${label}</text>`;
-    }).join("") : lampMarkup(lampX, 0, 0);
+  function plaquePath(w, h) {
+    const c = +(h * 0.18).toFixed(2);
+    const s = +(c * 0.56).toFixed(2);
+    const t = +(c * 0.64).toFixed(2);
+    return `M ${c} 0 H ${(w - c).toFixed(2)} L ${(w - s).toFixed(2)} ${t} L ${w} ${c} V ${(h - c).toFixed(2)} L ${(w - s).toFixed(2)} ${(h - t).toFixed(2)} L ${(w - c).toFixed(2)} ${h} H ${c} L ${s} ${(h - t).toFixed(2)} L 0 ${(h - c).toFixed(2)} V ${c} L ${s} ${t} Z`;
+  }
 
-    return `<g id="photo-plate-${id}" transform="translate(${center+edge} ${controlAxisY})">
-      ${rows}
-      <g transform="translate(4 -58) scale(.9 .87)">
-        <path d="M5 7 9 2 108 2 112 7 116 10 116 24 110 29 7 29 1 24 1 10Z"
-          transform="translate(0 2.4)" fill="#120b07" opacity=".58" filter="url(#photo-feather-2)"/>
-        <g clip-path="url(#photo-control-plaque)">
-          ${slice([210, 208, 228, 50], [0, 0, 117, 31])}
-          <g mask="url(#photo-plaque-lettering)">${slice([242, 246, 152, 9], [20, 4, 78, 23])}</g>
-        </g>
+  function brassPlaque({ key, cx, cy, w, h, text = "", textId = "", fontSize = 12, letterSpacing = "" }) {
+    const x0 = +(cx - w / 2).toFixed(2);
+    const y0 = +(cy - h / 2).toFixed(2);
+    const capW = +Math.min(w * 0.45, h * (28 / 46)).toFixed(2);
+    const midX = +(capW - 1.5).toFixed(2);
+    const midW = +Math.max(2, w - 2 * capW + 3).toFixed(2);
+    const clipId = `photo-bp-clip-${key}`;
+    const maskId = `photo-bp-fade-${key}`;
+    const d = plaquePath(w, h);
+    const dropY = +(Math.max(1.2, h * 0.085)).toFixed(2);
+    const idAttr = textId ? ` id="${textId}"` : "";
+    const lsAttr = letterSpacing ? ` style="letter-spacing:${letterSpacing}"` : "";
+    return `<g class="photo-brass-plaque" transform="translate(${x0} ${y0})">
+      <defs>
+        <clipPath id="${clipId}"><path d="${d}"/></clipPath>
+        <mask id="${maskId}" maskUnits="userSpaceOnUse" x="${midX}" y="0" width="${midW}" height="${h}">
+          <rect x="${midX}" y="0" width="${midW}" height="${h}" fill="url(#photo-lr-crossfade)"/>
+        </mask>
+      </defs>
+      <path d="${d}" transform="translate(0 ${dropY})" fill="#100905" opacity=".62" filter="url(#photo-feather-1)"/>
+      <g clip-path="url(#${clipId})">
+        ${slice([240, 211, 46, 46], [midX, 0, midW, h])}
+        <g mask="url(#${maskId})">${slice([370, 211, 40, 46], [midX, 0, midW, h])}</g>
+        ${slice([212, 211, 28, 46], [0, 0, capW, h])}
+        ${slice([410, 211, 28, 46], [+(w - capW).toFixed(2), 0, capW, h])}
       </g>
-      <text class="photo-plate-title" x="56.65" y="-40">${title}</text>
+      <path d="${d}" fill="none" stroke="#22160c" stroke-opacity=".55" stroke-width=".8"/>
+      <text${idAttr} class="photo-brass-text" x="${(w / 2).toFixed(2)}" y="${(h * 0.52).toFixed(2)}"
+        dominant-baseline="central" font-size="${fontSize}"${lsAttr}>${text}</text>
     </g>`;
   }
 
-  function lampMarkup(x, y, position) {
-    return `<g class="photo-control-lamp" data-position="${position}" data-lit="false" transform="translate(${x} ${y}) scale(.88)">
+  function plateMarkup({ id, center, title, positions }) {
+    const rotary = rotaryControls.has(id);
+    const edge = rotary ? knobOuterRadius : leverBaseOffsetX + leverBaseRadiusX;
+    const lampX = rotary ? 17.5 : 16;
+    const tagW = id === "source" ? 68 : 46;
+    const tagH = 17.5;
+    const tagCx = lampX + 8.6 + 6.5 + tagW / 2;
+    const rows = positions ? positions.map((label, i) => {
+      const y = (i - (positions.length - 1) / 2) * 20.5;
+      return `${lampMarkup(lampX, y, i, 0.82)}
+        ${brassPlaque({
+          key: `pos-${id}-${i}`,
+          cx: tagCx,
+          cy: y,
+          w: tagW,
+          h: tagH,
+          text: label,
+          textId: `photo-pos-${id}-${i}`,
+          fontSize: id === "source" ? 11 : 12.2,
+          letterSpacing: id === "source" ? ".4px" : ".3px"
+        })}`;
+    }).join("") : lampMarkup(lampX, 0, 0, 0.84);
+
+    // Title plaque sits centered directly above the switch or rotary knob (y = 89..111 -> cy = 100)
+    const titlePlaque = brassPlaque({
+      key: `title-${id}`,
+      cx: -edge,
+      cy: 100 - controlAxisY,
+      w: 112,
+      h: 22,
+      text: title,
+      fontSize: 11.4,
+      letterSpacing: ".55px"
+    });
+
+    return `<g id="photo-plate-${id}" transform="translate(${+(center + edge).toFixed(2)} ${controlAxisY})">
+      ${titlePlaque}
+      ${rows}
+    </g>`;
+  }
+
+  function lampMarkup(x, y, position, scale = 0.88) {
+    return `<g class="photo-control-lamp" data-position="${position}" data-lit="false" transform="translate(${x} ${y}) scale(${scale})">
       <circle class="photo-control-light" cy="1" r="23" fill="url(#photo-lamp-spill)"/>
       <circle cy="1.4" r="10.2" fill="#100905" opacity=".82"/>
       <circle r="9.8" fill="url(#bulbSocket)" stroke="#170c02" stroke-width="1.1"/>
@@ -391,23 +452,27 @@ const Kesselhaus = (() => {
   function actuatorMarkup({ id, center }) {
     const rotary = rotaryControls.has(id);
     const part = rotary ? `
-      <circle cy="3.5" r="${knobOuterRadius + 6}" fill="url(#photo-actuator-shadow)"/>
-      <g mask="url(#photo-rotary-mask)">
-        <g clip-path="url(#photo-rotary-disc)">
-          <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
+      <g transform="scale(${knobScale})">
+        <circle cy="3.5" r="54.5" fill="url(#photo-actuator-shadow)"/>
+        <g mask="url(#photo-rotary-mask)">
+          <g clip-path="url(#photo-rotary-disc)">
+            <g class="photo-actuator" id="photo-actuator-${id}">${slice([218, 89, 94, 94], [-47, -47, 94, 94])}</g>
+          </g>
         </g>
+        <circle r="46.4" fill="none" stroke="#291d14" stroke-opacity=".55" stroke-width="1.4"/>
+        <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".36"/>
       </g>
-      <circle r="46.4" fill="none" stroke="#291d14" stroke-opacity=".55" stroke-width="1.2"/>
-      <path d="M -43 -13 A 45 45 0 0 1 9 -44" fill="none" stroke="#bc9b71" opacity=".36"/>
     ` : `
-      <ellipse cx="${leverBaseOffsetX}" cy="3.8" rx="${leverBaseRadiusX + 5}" ry="27.5" fill="url(#photo-actuator-shadow)"/>
-      <ellipse rx="22.4" ry="22.4" fill="url(#photo-switch-well)" opacity=".88"/>
-      <g mask="url(#photo-switch-socket-mask)">
-        <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
-      </g>
-      <g class="photo-actuator photo-lever" id="photo-actuator-${id}">
-        <path d="M -6 2 L -1 -35 Q 6 -44 11 -34 L 8 4 Z" transform="translate(2 2.2)" fill="#140b05" opacity=".52" filter="url(#photo-feather-2)"/>
-        <g clip-path="url(#photo-switch-shaft)">${slice([422, 96, 26, 52], [-12, -44, 26, 52])}</g>
+      <g transform="scale(${leverScale})">
+        <ellipse cx="1" cy="3.8" rx="29" ry="27.5" fill="url(#photo-actuator-shadow)"/>
+        <ellipse rx="22.4" ry="22.4" fill="url(#photo-switch-well)" opacity=".88"/>
+        <g mask="url(#photo-switch-socket-mask)">
+          <g clip-path="url(#photo-switch-socket)">${slice([411, 117, 46, 46], [-23, -23, 46, 46])}</g>
+        </g>
+        <g class="photo-actuator photo-lever" id="photo-actuator-${id}">
+          <path d="M -6 2 L -1 -35 Q 6 -44 11 -34 L 8 4 Z" transform="translate(2 2.2)" fill="#140b05" opacity=".52" filter="url(#photo-feather-2)"/>
+          <g clip-path="url(#photo-switch-shaft)">${slice([422, 96, 26, 52], [-12, -44, 26, 52])}</g>
+        </g>
       </g>
     `;
     return `<g transform="translate(${center} ${controlAxisY})">${part}</g>`;
@@ -427,12 +492,15 @@ const Kesselhaus = (() => {
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 140 : 300;
     setLamp("reset", 0);
     const stroke = lever.animate([
-      { transform: "scaleY(1)" },
-      { transform: "scaleY(-1)", offset: .36 },
-      { transform: "scaleY(-1)", offset: .64 },
-      { transform: "scaleY(1)" }
+      { transform: "scaleY(-1)" },
+      { transform: "scaleY(1)", offset: .36 },
+      { transform: "scaleY(1)", offset: .64 },
+      { transform: "scaleY(-1)" }
     ], { duration, easing: "ease-in-out" });
-    stroke.onfinish = () => setLamp("reset", -1);
+    stroke.onfinish = () => {
+      flipActuator("reset", false);
+      setLamp("reset", -1);
+    };
   }
 
   function setSetupOpen(open) {
@@ -509,10 +577,79 @@ const Kesselhaus = (() => {
 
   function get(id) { return document.getElementById(id); }
 
-  function layout(view, target, tags) {
+  function measurePlaqueText(text, fontSize, lsPx) {
+    let w = 0;
+    const s = String(text || "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === "W" || ch === "M") w += fontSize * 0.98;
+      else if (ch === "m" || ch === "w") w += fontSize * 0.85;
+      else if (ch >= "A" && ch <= "Z") w += fontSize * 0.76;
+      else if ("ilI1:.,-_/| ".includes(ch)) w += fontSize * 0.39;
+      else w += fontSize * 0.59;
+    }
+    if (s.length > 1) w += (s.length - 1) * lsPx;
+    return w;
+  }
+
+  function renderEndpointPlaques(dual, target, tags, captions) {
+    const activeIdx = target === "ep2" ? 1 : 0;
+    const getCaption = (i) => {
+      const fallback = String((tags && tags[i]) || `SYS${i + 1}`).slice(0, 4);
+      const raw = captions && captions[i] ? String(captions[i]).trim() : "";
+      return raw || fallback;
+    };
+    const makeBankPlaque = (key, cx, text, textId) => {
+      const h = dual ? 23 : 24.5;
+      const minW = dual ? 122 : 140;
+      const maxW = dual ? 592 : 1240;
+      const sidePad = Math.round(h * 1.12);
+      const isShort = text.length <= 5;
+      let fontSize = isShort ? (dual ? 13.2 : 13.8) : (dual ? 12.8 : 13.6);
+      const lsPx = isShort ? 1.6 : 0.7;
+      let textW = measurePlaqueText(text, fontSize, lsPx);
+      const maxTextW = maxW - sidePad * 2;
+      if (textW > maxTextW && textW > 0) {
+        fontSize = Math.max(9.4, +(fontSize * (maxTextW / textW)).toFixed(2));
+        textW = measurePlaqueText(text, fontSize, lsPx);
+      }
+      const w = Math.min(maxW, Math.max(minW, Math.ceil(textW + sidePad * 2)));
+      return brassPlaque({
+        key,
+        cx,
+        cy: 225.5,
+        w,
+        h,
+        text,
+        textId,
+        fontSize,
+        letterSpacing: `${lsPx}px`
+      });
+    };
+
+    const sig = `${dual ? "D" : "S"}:${target}:${getCaption(0)}|${getCaption(1)}`;
+    if (sig === lastCaptionsKey) return;
+    lastCaptionsKey = sig;
+
+    if (dual) {
+      get("photo-endpoints").innerHTML = [0, 1].map((i) =>
+        makeBankPlaque(`bank-${i}`, i === 0 ? 388 : 1079, getCaption(i), `photo-bank-label-${i}`)
+      ).join("");
+    } else {
+      get("photo-endpoints").innerHTML = makeBankPlaque(
+        "bank-single",
+        755,
+        getCaption(activeIdx),
+        "photo-bank-label-single"
+      );
+    }
+  }
+
+  function layout(view, target, tags, captions) {
     const previousView = currentView;
     const dual = dualViews.has(view);
     currentView = view;
+    currentTarget = target;
     if (previousView !== view) metricGroup = 0;
     const jointY = { "3": manifoldY + singlePad, "6": 1001 + singlePad, dual6: 532, all12: 738 }[view];
     const footerY = jointY + lowerPanelY - manifoldY;
@@ -536,7 +673,7 @@ const Kesselhaus = (() => {
       const column = i % 3;
       const bank = def.sys === "ep1" ? 0 : 1;
       const x = dual ? (bank === 0 ? 176 : 867) + 212 * column : photo.x;
-      const top = dual ? (hardware ? 498 : 238) : (hardware ? 719 + singlePad : 208 + singlePad);
+      const top = dual ? (hardware ? 500 : 242) : (hardware ? 719 + singlePad : 208 + singlePad);
       const scale = dual ? (hardware ? .40 : .50) : (hardware ? .54 : 1);
       const imageBody = instrument.querySelector(".photo-shell");
       imageBody.style.display = dual || hardware ? "" : "none";
@@ -544,24 +681,8 @@ const Kesselhaus = (() => {
     }
     const activeIdx = target === "ep2" ? 1 : 0;
     const activeTag = String(tags[activeIdx] || `SYS${activeIdx + 1}`).slice(0, 4);
-    get("photo-endpoints").replaceChildren();
-    if (dual) {
-      for (let i=0;i<2;i++) {
-        const label = document.createElementNS(svgNS, "text");
-        label.setAttribute("x", i === 0 ? "388" : "1079");
-        label.setAttribute("y", "226");
-        label.setAttribute("class", "photo-bank-label");
-        label.textContent = String(tags[i] || `SYS${i + 1}`).slice(0, 4);
-        get("photo-endpoints").append(label);
-      }
-    } else {
-      const label = document.createElementNS(svgNS, "text");
-      label.setAttribute("x", "755");
-      label.setAttribute("y", "226");
-      label.setAttribute("class", "photo-bank-label");
-      label.textContent = activeTag;
-      get("photo-endpoints").append(label);
-    }
+    lastCaptionsKey = "";
+    renderEndpointPlaques(dual, target, tags, captions);
     const mount = get("photo-session-background");
     mount.innerHTML = sessionBacking(dual);
     if (dual) {
@@ -607,9 +728,9 @@ const Kesselhaus = (() => {
       const heroBottom = manifoldY + singlePad;
       const extH = jointY - heroBottom;
       const singleHeader = `<g mask="url(#photo-single-header-mask)">
-          <svg x="64" y="206" width="${fieldWidth}" height="64" viewBox="0 0 ${fieldWidth} 64" overflow="hidden"><use href="#kesselhaus-iron"/></svg>
-          ${rect([64, 206, 22, 64], "url(#photo-field-left-fade)")}
-          ${rect([railX - 22, 206, 22, 64], "url(#photo-field-right-fade)")}
+          <svg x="64" y="206" width="${fieldWidth}" height="${34 + singlePad}" viewBox="0 0 ${fieldWidth} ${34 + singlePad}" overflow="hidden"><use href="#kesselhaus-iron"/></svg>
+          ${rect([64, 206, 22, 34 + singlePad], "url(#photo-field-left-fade)")}
+          ${rect([railX - 22, 206, 22, 34 + singlePad], "url(#photo-field-right-fade)")}
         </g>
         ${rect([64, 206, fieldWidth, 24], "url(#photo-field-top-fade)")}`;
       const sixExtension = view === "6"
@@ -676,20 +797,20 @@ const Kesselhaus = (() => {
     return `<svg x="132" y="842" width="366" height="116" viewBox="0 536 366 116" overflow="hidden">
         <use href="#kesselhaus-iron"/>
       </svg>
-      ${dual ? `<path d="M313 855 v68" stroke="#1e150f" stroke-opacity=".62" stroke-width="1.6"/>
-        <text class="photo-session-label" id="photo-sessions-label-ep1" x="236.4" y="942"></text>
-        <text class="photo-session-label" id="photo-sessions-label-ep2" x="389.6" y="942"></text>`
-      : `<text class="photo-session-label" id="photo-sessions-label-single" x="313" y="942"></text>`}`;
+      ${dual ? `<path d="M313 853 v65" stroke="#1e150f" stroke-opacity=".62" stroke-width="1.6"/>
+        ${brassPlaque({ key: "sess-ep1", cx: 236.4, cy: 936.5, w: 76, h: 17.5, textId: "photo-sessions-label-ep1", fontSize: 10.2, letterSpacing: "1.1px" })}
+        ${brassPlaque({ key: "sess-ep2", cx: 389.6, cy: 936.5, w: 76, h: 17.5, textId: "photo-sessions-label-ep2", fontSize: 10.2, letterSpacing: "1.1px" })}`
+      : brassPlaque({ key: "sess-single", cx: 313, cy: 936.5, w: 84, h: 17.5, textId: "photo-sessions-label-single", fontSize: 10.4, letterSpacing: "1.2px" })}`;
   }
 
   function positionSessionSlots(rack, bankIndex, dual) {
     const slots = rack.querySelectorAll(".photo-session-slot");
-    const sc = dual ? 0.68 : 0.85;
+    const sc = dual ? 0.67 : 0.84;
     const cols = dual ? 6 : 9;
     const x0 = dual ? (bankIndex === 0 ? 177.4 : 330.6) : 186.6;
     const dx = dual ? 23.6 : 31.6;
-    const y0 = dual ? 864.0 : 873.5;
-    const dy = dual ? 23.6 : 37.0;
+    const y0 = dual ? 861.5 : 870.5;
+    const dy = dual ? 23.0 : 35.5;
     slots.forEach((slot, index) => {
       const gx = x0 + (index % cols) * dx;
       const gy = y0 + Math.floor(index / cols) * dy;
@@ -723,7 +844,17 @@ const Kesselhaus = (() => {
     lastMetrics = metrics;
     if (!svg || metrics.length < 6) return;
     const dual = dualViews.has(currentView);
-    const shortValue = (value) => String(value).match(/-?\d+(?:\.\d+)?\s*[KMG%]?/i)?.[0].trim() || "--";
+    const shortValue = (value) => {
+      const m = String(value ?? "").match(/(-?\d+(?:\.\d+)?)\s*(?:[+/]\s*\d+(?:\.\d+)?[KMG]?\s*)?(GiB|GB|G|MB|M|K|W|%)?(?![A-Za-z])/i);
+      if (!m) return "--";
+      const numStr = m[1];
+      const rawUnit = (m[2] || "").toUpperCase();
+      const unit = (rawUnit === "GIB" || rawUnit === "G") ? "GB" : (rawUnit === "MB" ? "M" : rawUnit);
+      if (unit === "GB" && Math.abs(parseFloat(numStr)) >= 100 && numStr.includes(".")) {
+        return `${Math.round(parseFloat(numStr))}GB`;
+      }
+      return `${numStr}${unit}`;
+    };
     const describe = ({ label, value }) => `${label.replace(/<br\s*\/?>/gi, " ")} ${value}`;
 
     for (let i = 0; i < 3; i++) {
@@ -793,6 +924,11 @@ const Kesselhaus = (() => {
     setLamp("simulate", sim ? 0 : -1);
   }
 
-  return { mount, layout, sessions, renderMetrics, switchState, setStatus, setSetupOpen };
+  function setCaptions(tags, captions) {
+    if (!svg || !currentView) return;
+    renderEndpointPlaques(dualViews.has(currentView), currentTarget, tags, captions);
+  }
+
+  return { mount, layout, setCaptions, sessions, renderMetrics, switchState, setStatus, setSetupOpen };
 })();
 

@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -22,7 +23,7 @@ import zipfile
 PORT = int(os.environ.get("DASHBOARD_PORT", "8025"))
 MAX_ENDPOINTS = 2
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(ROOT, "config.json")
+CONFIG_PATH = os.environ.get("DASHBOARD_CONFIG", os.path.join(ROOT, "config.json"))
 AGENT_DIR = os.path.join(ROOT, "agent")
 DEPLOY_ZIP_PATH = os.path.join(ROOT, "deploy", "retro_telemetry_agent.zip")
 
@@ -292,6 +293,8 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            except urllib.error.HTTPError as exc:
+                self._send_json(exc.code, {"error": f"HTTP {exc.code}"})
             except Exception as exc:
                 self._send_json(502, {"error": str(exc)})
             return
@@ -312,6 +315,8 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            except urllib.error.HTTPError as exc:
+                self._send_json(exc.code, {"error": f"HTTP {exc.code}"})
             except Exception as exc:
                 self._send_json(502, {"error": str(exc)})
             return

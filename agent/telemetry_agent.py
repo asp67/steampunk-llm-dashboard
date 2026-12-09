@@ -510,6 +510,7 @@ def nvidia_smi_fallback_loop(forced_profile):
 # 4. LOCAL INFERENCE ENGINE AUTO-BRIDGE (STRATA / TENSORFOLD / VLLM / LLAMA.CPP)
 # =============================================================================
 _MODELS_CACHE = {}  # base_url -> (timestamp, parsed_json)
+_PROPS_CACHE = {}   # base_url -> (timestamp, parsed_json)
 _PEER_CACHE = {}    # peer_url -> (timestamp, parsed_json)
 
 
@@ -572,6 +573,7 @@ def probe_inference(base_url, auth_header=None):
         "health_json": None,
         "models_json": None,
         "slots_json": None,
+        "props_json": None,
     }
 
     # 1. Probe /metrics (Strata returns JSON; TensorFold / vLLM / SGLang / llama.cpp return Prometheus text)
@@ -611,7 +613,7 @@ def probe_inference(base_url, auth_header=None):
     except Exception:
         pass
 
-    # 3. Cache /v1/models every 30s (for model name & max_model_len on TensorFold / vLLM / llama.cpp)
+    # 3. Cache /v1/models every 30s (for model name & max_model_len / meta.n_ctx on TensorFold / vLLM / llama.cpp)
     now = time.monotonic()
     cached = _MODELS_CACHE.get(base)
     if cached and (now - cached[0] < 30.0):
@@ -626,20 +628,49 @@ def probe_inference(base_url, auth_header=None):
                 _MODELS_CACHE[base] = (now, mdl)
                 out["models_json"] = mdl
                 out["reachable"] = True
-                if out["engine_kind"] == "unknown":
-                    out["engine_kind"] = "openai"
         except Exception:
             _MODELS_CACHE[base] = (now, None)
 
-    # 4. Probe /slots if llama.cpp
+    mdl_list = (out["models_json"] or {}).get("data") if isinstance(out["models_json"], dict) else None
+    if isinstance(mdl_list, list) and mdl_list and isinstance(mdl_list[0], dict):
+        owned_by = str(mdl_list[0].get("owned_by") or "").lower()
+        if owned_by == "llamacpp" and out["engine_kind"] in ("unknown", "openai"):
+            out["engine_kind"] = "llamacpp"
+        elif owned_by == "vllm" and out["engine_kind"] in ("unknown", "openai"):
+            out["engine_kind"] = "vllm"
+        elif out["engine_kind"] == "unknown":
+            out["engine_kind"] = "openai"
+
+    # 4. Probe /slots (1 Hz live per-slot decode, prefill & KV token tracking on llama.cpp)
     if out["engine_kind"] in ("llamacpp", "openai", "unknown") and out["reachable"]:
         try:
-            st, _, raw = _http_get(f"{base}/slots", timeout=0.65, auth_header=auth_header)
+            st, _, raw = _http_get(f"{base}/slots", timeout=0.75, auth_header=auth_header)
             if st == 200 and raw.lstrip().startswith("["):
                 out["slots_json"] = json.loads(raw)
                 out["engine_kind"] = "llamacpp"
         except Exception:
             pass
+
+    # 5. Cache /props every 30s for llama.cpp (fallback total_slots, n_ctx & model_alias when --no-slots is used)
+    if out["engine_kind"] in ("llamacpp", "openai", "unknown") and out["reachable"]:
+        p_cached = _PROPS_CACHE.get(base)
+        if p_cached and (now - p_cached[0] < 30.0):
+            out["props_json"] = p_cached[1]
+            if isinstance(p_cached[1], dict) and "default_generation_settings" in p_cached[1]:
+                out["engine_kind"] = "llamacpp"
+        else:
+            try:
+                st, _, raw = _http_get(f"{base}/props", timeout=0.75, auth_header=auth_header)
+                if st == 200 and raw.lstrip().startswith("{"):
+                    prp = json.loads(raw)
+                    _PROPS_CACHE[base] = (now, prp)
+                    out["props_json"] = prp
+                    if isinstance(prp, dict) and ("default_generation_settings" in prp or "total_slots" in prp):
+                        out["engine_kind"] = "llamacpp"
+                else:
+                    _PROPS_CACHE[base] = (now, None)
+            except Exception:
+                _PROPS_CACHE[base] = (now, None)
 
     return out
 
