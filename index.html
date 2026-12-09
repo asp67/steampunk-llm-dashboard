@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kesselhaus · Vintage LLM Dashboard</title>
+<title>Kesselhaus · Steampunk LLM Performance Dashboard</title>
 <link rel="stylesheet" href="faceplate.css">
 <style>
   :root {
@@ -430,7 +430,7 @@
           </div>
           <div class="cfg-cmd-box">
             <strong>Windows:</strong> Extract ZIP &amp; run <code>start_agent_windows.bat</code><br>
-            <strong>Linux / GB10:</strong> <code>unzip retro_telemetry_agent.zip -d agent &amp;&amp; cd agent &amp;&amp; ./start_agent_linux.sh --daemon</code>
+            <strong>Linux / GB10:</strong> <code>unzip steampunk_telemetry_agent.zip -d agent &amp;&amp; cd agent &amp;&amp; ./start_agent_linux.sh --daemon</code>
           </div>
         </div>
         <div class="cfg-zip-controls">
@@ -2772,7 +2772,7 @@
           const objUrl = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = objUrl;
-          a.download = "retro_telemetry_agent.zip";
+          a.download = "steampunk_telemetry_agent.zip";
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2782,10 +2782,10 @@
       } catch (_) {}
     }
 
-    // Fallback to static deploy/retro_telemetry_agent.zip in project folder
+    // Fallback to static deploy/steampunk_telemetry_agent.zip in project folder
     const a = document.createElement("a");
-    a.href = "deploy/retro_telemetry_agent.zip";
-    a.download = "retro_telemetry_agent.zip";
+    a.href = "deploy/steampunk_telemetry_agent.zip";
+    a.download = "steampunk_telemetry_agent.zip";
     document.body.appendChild(a);
     a.click();
     a.remove();

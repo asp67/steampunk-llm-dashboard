@@ -1,44 +1,67 @@
-# Retro Performance Telemetry Console
+# Kesselhaus · Steampunk LLM Performance Dashboard
 
-A vintage steampunk single-page telemetry console for monitoring up to **two live LLM inference endpoints** side-by-side across **3-Dial**, **6-Dial**, **Dual-6**, and **12-Dial** modes — with zero external Python or frontend dependencies.
+![Kesselhaus Steampunk LLM Performance Dashboard — 12-Gauge Dual-Endpoint View](assets/preview.png)
+
+A zero-dependency steampunk boiler-house (*Kesselhaus*) telemetry console for monitoring up to **two live LLM inference servers** side-by-side across **3-Gauge**, **6-Gauge**, **Dual-6**, and **12-Gauge** views — supporting **Strata**, **TensorFold**, **llama.cpp**, and **vLLM** across **NVIDIA RTX** and **NVIDIA GB10 / DGX Spark** hardware.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-d4a857.svg)](LICENSE)
+
+## Instrument Views (3, 6 & 12 Gauges)
+
+| **3-Gauge Hero View** (`TK/S`, `KV USE`, `PREFILL`) | **6-Gauge Full Node View** (+ `GPU LOAD`, `PCIE / RDMA BW`, `TEMP`) |
+| :---: | :---: |
+| ![3-Gauge Hero View](assets/preview-3.png) | ![6-Gauge Full Node View](assets/preview-6.png) |
 
 ## Highlights
 
-- **Photographic faceplate**. The 3-dial mode uses the original Kesselhaus image as its cabinet, bezels, and lower trim. The 6- and 12-dial views rearrange photographed parts around the live gauges.
-- **Switchgear**. Turn the left rotary knob to cycle through sources and the middle rotary knob to change dial count. The photographed levers flip to show their state, and RESET MAX springs back after use. Hover over the switches for their functions. Use the far-right knob for setup. Brass plates identify the controls, and yellow lamps mark the selected positions. Click a lower readout to cycle metrics for one endpoint. Dual views keep Slot 1 above Slot 2 in each window.
-
-- **Up to 2 configurable inference endpoints**. Three large LLM dials show TK/S, KV USE, and PREFILL. The 6- and 12-dial views add three smaller hardware dials per endpoint. In Dual-6 and 12-dial modes, the two instrument banks sit side by side where space permits.
-- **Lower telemetry strip**. Each visible endpoint has a 2×8 session matrix with one green lamp per active session and metal blanking plugs for unconfigured slots. The strip also holds the live trace and digital hardware readings.
-- **Orange warning lamps**. Each dial lights its inset orange lamp when the current reading reaches the red zone.
-- **Zero Hardcoded Configuration**: Configure endpoints directly from the built-in **SETUP** page (`config.json` on backend + `localStorage` in browser; template in `config.example.json`).
-- **Deploy-Only Cross-Platform Agent (`deploy/retro_telemetry_agent.zip`)**:
-  - **OS Support**: Windows & Linux (Python 3.8+ standard library only — zero `pip` installs).
-  - **CPU temperature** uses a CPU-specific sensor exposed by Linux or reported by the endpoint. If unavailable, the temperature dial displays the GPU or GB10 node reading under its own label.
-  - **Phase 1 Hardware Support**:
-    - **NVIDIA RTX** (discrete VRAM, GPU utilization, temperature, power/limit, PCIe Gen/Width, live `NVML` RX+TX `PCIe GB/s`).
-    - **NVIDIA GB10 / DGX Spark** (unified Grace-Blackwell memory fallback, thermal zone fallback, ConnectX-7 InfiniBand/RoCEv2 `RDMA GB/s`, optional sibling cluster peer aggregation).
-  - **Local Inference CORS Bridge**: Automatically detects and bridges local **Strata**, **TensorFold**, **vLLM**, **SGLang**, **llama.cpp**, or **OpenAI-compatible** servers over loopback (`127.0.0.1`) with `Access-Control-Allow-Origin: *`, so only the agent needs to run on each target machine.
+- **Photographic Kesselhaus Cabinet & Dynamic Brass Plaques**:
+  - Built on a high-resolution weathered cast-iron and tarnished-brass instrument cabinet (`assets/kesselhaus.png`) paired with a 1:1 minimum-error quilted cast-iron backplate (`assets/kesselhaus-iron.png`).
+  - Dynamic 3-slice riveted brass plaques auto-size to render your custom **4-letter Knob Tags** (`SOURCE` switchgear & session banks) and **`KnobTag: DisplayTitle`** nameplates above each gauge bank.
+  - Tactile rotary switches (`SOURCE`, `GAUGES`), toggle switches (`IDLE ZERO`, `SIMULATE`, `SETUP`), and a spring-return momentary `RESET MAX` flip switch with glowing indicator lamps.
+- **The Big 4 Inference Engines (Auto-Detected)**:
+  - **Strata** — live JSON `/metrics` (decode `tok/s`, prefill `tok/s`, KV occupancy, MTP draft acceptance, MoE expert hit rate, NVML hardware sensors).
+  - **TensorFold** — `/health` + Prometheus `/metrics` (multi-node KV shard pools, NVMe prompt-cache spill, MTP draft acceptance).
+  - **llama.cpp** — real-time 1 Hz `/slots` per-slot decode, prefill, and KV token tracking combined with scientific-notation Prometheus `/metrics`, `/v1/models`, and `/props` (including speculative MTP draft acceptance & prefix cache hit rate).
+  - **vLLM (V0 & V1)** — live 1 Hz Prometheus `/metrics` + `vllm:cache_config_info` (true uncached prefill compute `tok/s`, inter-token decode `tok/s`, KV pool token capacity & auto concurrency, speculative MTP acceptance, and prefix cache hit rate).
+- **18-Slot Session Lamp Matrix (`2×9` Single / `2× 3×6` Dual)**:
+  - Each endpoint displays up to **18** concurrent session slots: configured capacity appears as green filament indicator lamps (glowing bright green when active), while unconfigured slots are capped with bronze blanking plugs.
+- **Oscillograph & Segmented Digital Readouts**:
+  - 60-second live CRT throughput trace plus three amber 7/14-segment digital readout windows with `GB`, `W`, `K`, and `%` unit glyphs (click in single-source mode to toggle between hardware memory/power/context and MTP/cache-hit/slot stats).
+- **Zero-Dependency Cross-Platform Telemetry Agent (`deploy/steampunk_telemetry_agent.zip`)**:
+  - Runs on **Windows & Linux** using Python 3.8+ standard library only (`ctypes` NVML + `nvidia-smi` fallback — zero `pip` installs).
+  - Reads **NVIDIA RTX** (discrete VRAM, GPU load, temperature, power/limit, PCIe Gen/Width, live `PCIe GB/s`) and **NVIDIA GB10 / DGX Spark** (unified memory, CPU/SoC thermal sensors, ConnectX-7 InfiniBand/RoCEv2 `RDMA GB/s`, optional multi-node peer aggregation) and bridges local inference servers with CORS enabled.
 
 ## Quick Start
 
 ### 1. Launch the Dashboard Locally
+
 Double-click `Launch-Dashboard.bat` or run:
+
 ```bash
 python relay_server.py
 ```
-This serves the console at `http://127.0.0.1:8025/index.html`, provides `/api/config` persistence (`config.json`), and serves `/api/agent.zip` with optional pre-baked launcher defaults.
 
-### 2. Deploy the Telemetry Agent on Target Machines (Windows or Linux)
-Download **`retro_telemetry_agent.zip`** from the **SETUP** page (or copy `deploy/retro_telemetry_agent.zip`) to each target inference machine:
+This starts the local server at `http://127.0.0.1:8025/index.html`, persists your 2-slot setup in `config.json` (gitignored), provides a built-in LAN CORS proxy (`/proxy/fetch`), and serves pre-configured agent deployment packages (`/api/agent.zip`).
+
+### 2. Deploy the Telemetry Agent on Target Nodes *(Optional for Direct Mode, Recommended for Full GPU/PCIe/RDMA Sensors)*
+
+Download **`steampunk_telemetry_agent.zip`** directly from the in-app **SETUP** panel (or copy `deploy/steampunk_telemetry_agent.zip`) to each target machine:
 
 - **Windows (RTX / GB10)**:
-  Extract the ZIP and double-click `start_agent_windows.bat` (or run `python telemetry_agent.py --port 8026 --inference-url http://127.0.0.1:8024`).
+  Extract the ZIP and run `start_agent_windows.bat` (or `python telemetry_agent.py --port 8026 --inference-url http://127.0.0.1:8024`).
 - **Linux (RTX / GB10 / DGX Spark)**:
   ```bash
-  unzip retro_telemetry_agent.zip -d retro-agent && cd retro-agent
+  unzip steampunk_telemetry_agent.zip -d steampunk-agent && cd steampunk-agent
   ./start_agent_linux.sh --daemon
   ```
-  For multi-node GB10 clusters, start the agent on each node and enter sibling `host:8026` addresses in **Cluster Peer Agents** (or pass `--peers <node2-ip>:8026`).
+  For multi-node GB10 clusters, run the agent on each node and enter sibling `<peer-ip>:8026` addresses in **Cluster Peer Agents** (or pass `--peers <node2-ip>:8026`).
 
-### 3. Connect Endpoints
-Click **SETUP** in the top switchgear bar, choose **Agent Only (Win / Linux)** (or **Direct URL**), enter `http://<target-ip>:8026`, click **⚡ TEST CONNECTION**, and click **SAVE & CONNECT**.
+### 3. Configure Endpoints
+
+Flip the **`SETUP`** toggle switch on the top right of the console:
+- Choose **Agent Only (Win / Linux)** or **Direct URL (+ Opt. Agent)** for up to two endpoints.
+- Set a **4-letter Knob Tag**, **Display Title**, and target URLs, click **⚡ TEST CONNECTION**, and click **SAVE & CONNECT** (or flip **`SIMULATE`** on to preview all 12 gauges immediately).
+
+## License
+
+Released under the [MIT License](LICENSE).

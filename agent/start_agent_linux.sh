@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Retro Performance Dashboard — Linux Telemetry Agent Launcher (RTX & GB10)
+# Steampunk LLM Performance Dashboard — Linux Telemetry Agent Launcher (RTX & GB10)
 # Usage:
 #   ./start_agent_linux.sh                       # Run in foreground (port 8026, local inference 127.0.0.1:8024)
 #   ./start_agent_linux.sh --daemon              # Run detached in background (logs to agent.log)
@@ -21,7 +21,7 @@ fi
 if [[ "${1:-}" == "--daemon" ]]; then
   shift
   nohup "$PY_BIN" telemetry_agent.py "$@" > agent.log 2>&1 &
-  echo "Retro Telemetry Agent started in background (PID $!, log: $(pwd)/agent.log)"
+  echo "Steampunk Telemetry Agent started in background (PID $!, log: $(pwd)/agent.log)"
   exit 0
 fi
 

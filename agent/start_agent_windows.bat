@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Retro Telemetry Agent (RTX / GB10 - Port 8026)
+title Steampunk Telemetry Agent (RTX / GB10 - Port 8026)
 cd /d "%~dp0"
 
 REM Optional environment overrides:

@@ -3,8 +3,8 @@
   "endpoints": [
     {
       "enabled": true,
-      "tag": "NODE1",
-      "name": "Primary Inference Node",
+      "tag": "SYS1",
+      "name": "Primary RTX Inference Node",
       "hwProfile": "rtx",
       "connMode": "agent",
       "agentUrl": "http://127.0.0.1:8026",
@@ -14,8 +14,8 @@
     },
     {
       "enabled": false,
-      "tag": "NODE2",
-      "name": "Secondary Cluster / Node",
+      "tag": "SYS2",
+      "name": "Secondary GB10 / RTX Node",
       "hwProfile": "gb10",
       "connMode": "agent",
       "agentUrl": "",

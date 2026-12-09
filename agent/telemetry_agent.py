@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retro Performance Dashboard — Cross-Platform Telemetry & Inference Bridge Agent.
+"""Steampunk LLM Performance Dashboard — Cross-Platform Telemetry & Inference Bridge Agent.
 
 Zero external dependencies (Python 3.8+ standard library only).
 Supports:
@@ -536,7 +536,7 @@ def _is_allowed_local_or_lan_target(url_str):
             return True
         if _is_private_or_loopback_ip(h):
             return True
-        # Resolve local/mDNS/LAN hostnames (e.g. spark-node-2 or node.local) and verify private IP
+        # Resolve local/mDNS/LAN hostnames (e.g. gpu-node-2 or node.local) and verify private IP
         if "." not in h or h.endswith((".local", ".lan", ".home", ".internal")):
             resolved = socket.gethostbyname(h)
             return _is_private_or_loopback_ip(resolved)
@@ -738,7 +738,7 @@ class TelemetryAgentHandler(http.server.BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "agent": "retro-telemetry-agent",
+                    "agent": "steampunk-telemetry-agent",
                     "version": AGENT_VERSION,
                     "host": hw_snap["host"],
                     "os": hw_snap["os"],
@@ -783,7 +783,7 @@ class TelemetryAgentHandler(http.server.BaseHTTPRequestHandler):
 
 def main():
     global DEFAULT_INFERENCE_URL, DEFAULT_PEERS
-    parser = argparse.ArgumentParser(description="Retro Performance Dashboard Telemetry Agent (RTX & GB10)")
+    parser = argparse.ArgumentParser(description="Steampunk LLM Performance Dashboard Telemetry Agent (RTX & GB10)")
     parser.add_argument("--bind", default=os.environ.get("AGENT_BIND", "0.0.0.0"), help="Bind address (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=int(os.environ.get("AGENT_PORT", "8026")), help="Agent HTTP port (default: 8026)")
     parser.add_argument(
@@ -829,7 +829,7 @@ def main():
         prof = STATE["arch_profile"].upper()
 
     print(f"============================================================", flush=True)
-    print(f" Retro Performance Telemetry Agent v{AGENT_VERSION}", flush=True)
+    print(f" Steampunk LLM Telemetry Agent v{AGENT_VERSION}", flush=True)
     print(f" Host     : {HOST} ({platform.system()})", flush=True)
     print(f" Hardware : {gname} [Profile: {prof} | {mode_str}]", flush=True)
     print(f" Listen   : http://{args.bind}:{args.port}/telemetry", flush=True)

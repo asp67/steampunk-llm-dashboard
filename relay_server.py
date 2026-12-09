@@ -25,7 +25,7 @@ MAX_ENDPOINTS = 2
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.environ.get("DASHBOARD_CONFIG", os.path.join(ROOT, "config.json"))
 AGENT_DIR = os.path.join(ROOT, "agent")
-DEPLOY_ZIP_PATH = os.path.join(ROOT, "deploy", "retro_telemetry_agent.zip")
+DEPLOY_ZIP_PATH = os.path.join(ROOT, "deploy", "steampunk_telemetry_agent.zip")
 
 
 def default_config():
@@ -271,7 +271,7 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             zbytes = build_agent_zip_bytes(port_q, inf_q, prof_q)
             self.send_response(200)
             self.send_header("Content-Type", "application/zip")
-            self.send_header("Content-Disposition", 'attachment; filename="retro_telemetry_agent.zip"')
+            self.send_header("Content-Disposition", 'attachment; filename="steampunk_telemetry_agent.zip"')
             self.send_header("Content-Length", str(len(zbytes)))
             self.end_headers()
             self.wfile.write(zbytes)
@@ -343,7 +343,7 @@ if __name__ == "__main__":
             webbrowser.open(url)
         sys.exit(0)
 
-    print(f"Retro Performance Dashboard running at {url}")
+    print(f"Steampunk LLM Performance Dashboard running at {url}")
     print(f"Deployable Agent ZIP ready at {DEPLOY_ZIP_PATH} ({zsize} bytes)")
     print("Keep this window minimized while viewing the dashboard (Ctrl+C or close to stop).")
     if "--no-open" not in sys.argv:

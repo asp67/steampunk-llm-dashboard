@@ -1,12 +1,12 @@
 ========================================================================
- RETRO PERFORMANCE DASHBOARD — DEPLOYABLE TELEMETRY AGENT (WIN + LINUX)
+ STEAMPUNK LLM PERFORMANCE DASHBOARD — TELEMETRY AGENT (WIN + LINUX)
 ========================================================================
 
 Supports:
   - Hardware : NVIDIA RTX GPUs (VRAM, PCIe Gen/Width, live PCIe GB/s)
                NVIDIA GB10 / DGX Spark (Unified Memory, ConnectX-7 RoCEv2)
   - OS       : Windows & Linux (Python 3.8+ stdlib only — zero pip installs)
-  - Engines  : Bridges local Strata, TensorFold, vLLM, SGLang, llama.cpp,
+  - Engines  : Bridges local Strata, TensorFold, llama.cpp, vLLM, SGLang,
                or OpenAI-compatible inference endpoints with CORS enabled,
                so the dashboard frontend only needs to connect to this agent.
 
@@ -20,7 +20,7 @@ QUICK START (WINDOWS)
 QUICK START (LINUX / DGX SPARK GB10)
 ------------------------------------
 1. Extract on the target Linux machine:
-     unzip retro_telemetry_agent.zip -d retro-agent && cd retro-agent
+     unzip steampunk_telemetry_agent.zip -d steampunk-agent && cd steampunk-agent
 2. Run in foreground:
      ./start_agent_linux.sh
    Or run detached in background:
@@ -32,5 +32,5 @@ QUICK START (LINUX / DGX SPARK GB10)
 
 DASHBOARD CONNECTION
 --------------------
-Open the Retro Performance Dashboard -> click SETUP -> set Connection Method
-to "Agent Only (Win / Linux)" and enter `http://<this-machine-ip>:8026`.
+Open the Steampunk LLM Performance Dashboard -> flip SETUP -> set Connection
+Method to "Agent Only (Win / Linux)" and enter `http://<this-machine-ip>:8026`.
