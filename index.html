@@ -608,20 +608,20 @@
 
   const GAUGE_DEFS = [
     // --- BANK 1: ENDPOINT SLOT 1 (TOP ROW(S) IN DUAL-6 & ALL-12) ---
-    { id: "ep1_tks",     sys: "ep1", metric: "tks",     row: "hero", singleLabel: "TK/S",    subLabel: "DECODE TOK/S",  defaultScale: 200,  scaleSteps: [100, 150, 200, 300, 500, 1000], formatReadout: fmtInt, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep1_kv",      sys: "ep1", metric: "kv",      row: "hero", singleLabel: "KV USE",  subLabel: "CONTEXT CACHE", defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep1_prefill", sys: "ep1", metric: "prefill", row: "hero", singleLabel: "PREFILL", subLabel: "PROMPT TOK/S",  defaultScale: 4000, scaleSteps: [2000, 4000, 6000, 8000, 12000, 25000], formatReadout: fmtPreRead, formatTick: fmtPreTick, redlinePct: 0.85 },
-    { id: "ep1_gpuload", sys: "ep1", metric: "gpuload", row: "hw",   order: 20, singleLabel: "GPU LOAD",    subLabel: "CORE UTIL %",   defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep1_bw",      sys: "ep1", metric: "bw",      row: "hw",   order: 21, singleLabel: "PCIE BW",    subLabel: "PCIE GB/S",     defaultScale: 64,   scaleSteps: [10, 16, 25, 32, 64, 80, 128, 200], formatReadout: fmtBwRead, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep1_gputemp", sys: "ep1", metric: "gputemp", row: "hw",   order: 22, singleLabel: "GPU TEMP",    subLabel: "CORE TEMP °C",  defaultScale: 100,  fixedScale: true, formatReadout: fmtTemp, formatTick: fmtInt, redlinePct: 0.80 },
+    { id: "ep1_tks",     sys: "ep1", metric: "tks",     row: "hero", singleLabel: "TK/S",    subLabel: "TOK/S",  defaultScale: 200,  scaleSteps: [100, 150, 200, 300, 500, 1000], formatReadout: fmtInt, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep1_kv",      sys: "ep1", metric: "kv",      row: "hero", singleLabel: "KV USE",  subLabel: "%", defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep1_prefill", sys: "ep1", metric: "prefill", row: "hero", singleLabel: "PREFILL", subLabel: "TOK/S",  defaultScale: 4000, scaleSteps: [2000, 4000, 6000, 8000, 12000, 25000], formatReadout: fmtPreRead, formatTick: fmtPreTick, redlinePct: 0.85 },
+    { id: "ep1_gpuload", sys: "ep1", metric: "gpuload", row: "hw",   order: 20, singleLabel: "GPU LOAD",    subLabel: "%",   defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep1_bw",      sys: "ep1", metric: "bw",      row: "hw",   order: 21, singleLabel: "PCIE BW",    subLabel: "GB/S",     defaultScale: 64,   scaleSteps: [10, 16, 25, 32, 64, 80, 128, 200], formatReadout: fmtBwRead, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep1_gputemp", sys: "ep1", metric: "gputemp", row: "hw",   order: 22, singleLabel: "GPU TEMP",    subLabel: "°C",  defaultScale: 100,  fixedScale: true, formatReadout: fmtTemp, formatTick: fmtInt, redlinePct: 0.80 },
 
     // --- BANK 2: ENDPOINT SLOT 2 (BOTTOM ROW(S) IN DUAL-6 & ALL-12) ---
-    { id: "ep2_tks",     sys: "ep2", metric: "tks",     row: "hero", singleLabel: "TK/S",    subLabel: "DECODE TOK/S",  defaultScale: 200,  scaleSteps: [100, 150, 200, 300, 500, 1000], formatReadout: fmtInt, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep2_kv",      sys: "ep2", metric: "kv",      row: "hero", singleLabel: "KV USE",  subLabel: "KV SHARD POOL", defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep2_prefill", sys: "ep2", metric: "prefill", row: "hero", singleLabel: "PREFILL", subLabel: "PROMPT TOK/S",  defaultScale: 4000, scaleSteps: [2000, 4000, 6000, 8000, 12000, 25000], formatReadout: fmtPreRead, formatTick: fmtPreTick, redlinePct: 0.85 },
-    { id: "ep2_gpuload", sys: "ep2", metric: "gpuload", row: "hw",   order: 40, singleLabel: "GPU LOAD",    subLabel: "GB10 UTIL %",   defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep2_bw",      sys: "ep2", metric: "bw",      row: "hw",   order: 41, singleLabel: "RDMA BW",    subLabel: "ROCE GB/S",     defaultScale: 25,   scaleSteps: [10, 16, 25, 32, 64, 80, 128, 200], formatReadout: fmtBwRead, formatTick: fmtInt, redlinePct: 0.85 },
-    { id: "ep2_gputemp", sys: "ep2", metric: "gputemp", row: "hw",   order: 42, singleLabel: "GPU TEMP",    subLabel: "GB10 TEMP °C",  defaultScale: 100,  fixedScale: true, formatReadout: fmtTemp, formatTick: fmtInt, redlinePct: 0.80 }
+    { id: "ep2_tks",     sys: "ep2", metric: "tks",     row: "hero", singleLabel: "TK/S",    subLabel: "TOK/S",  defaultScale: 200,  scaleSteps: [100, 150, 200, 300, 500, 1000], formatReadout: fmtInt, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep2_kv",      sys: "ep2", metric: "kv",      row: "hero", singleLabel: "KV USE",  subLabel: "%", defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep2_prefill", sys: "ep2", metric: "prefill", row: "hero", singleLabel: "PREFILL", subLabel: "TOK/S",  defaultScale: 4000, scaleSteps: [2000, 4000, 6000, 8000, 12000, 25000], formatReadout: fmtPreRead, formatTick: fmtPreTick, redlinePct: 0.85 },
+    { id: "ep2_gpuload", sys: "ep2", metric: "gpuload", row: "hw",   order: 40, singleLabel: "GPU LOAD",    subLabel: "%",   defaultScale: 100,  fixedScale: true, formatReadout: fmtPct, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep2_bw",      sys: "ep2", metric: "bw",      row: "hw",   order: 41, singleLabel: "RDMA BW",    subLabel: "GB/S",     defaultScale: 25,   scaleSteps: [10, 16, 25, 32, 64, 80, 128, 200], formatReadout: fmtBwRead, formatTick: fmtInt, redlinePct: 0.85 },
+    { id: "ep2_gputemp", sys: "ep2", metric: "gputemp", row: "hw",   order: 42, singleLabel: "GPU TEMP",    subLabel: "°C",  defaultScale: 100,  fixedScale: true, formatReadout: fmtTemp, formatTick: fmtInt, redlinePct: 0.80 }
   ];
 
   // =========================================================================
@@ -849,6 +849,7 @@
     const cur = Math.max(0, Number.isFinite(currentVal) ? currentVal : 0);
     g.curTarget = cur;
     g.activeGen = isGeneratingNow;
+    kickNeedles();
 
     const peak = Math.max(g.maxTarget, cur, Number.isFinite(maxCandidate) ? maxCandidate : 0);
     g.maxTarget = peak;
@@ -884,6 +885,22 @@
   // 4. 60 FPS NEEDLE PHYSICS + PROGRESSIVE REDLINE SHAKE + ORANGE BULB
   // =========================================================================
   let lastAnimTs = performance.now();
+  let needlesRunning = false;
+
+  // The loop runs only while a needle still swings or visibly shakes in the redline.
+  // Every gauge update (the 1 s data tick, resets, switches, simulation) restarts it.
+  function kickNeedles() {
+    if (needlesRunning) return;
+    needlesRunning = true;
+    lastAnimTs = performance.now();
+    requestAnimationFrame(animateNeedles);
+  }
+
+  // Writes the transform only when it changes at 0.1° (about 0.2 px at the needle tip).
+  function setHand(el, deg) {
+    const t = `rotate(${deg.toFixed(1)} 160 160)`;
+    if (el._t !== t) { el.setAttribute("transform", t); el._t = t; }
+  }
 
   function animateNeedles(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastAnimTs) / 1000));
@@ -891,6 +908,7 @@
 
     const stiffness = 24.0;
     const damping = 7.0;
+    let busy = false;
 
     for (const id in gauges) {
       const g = gauges[id];
@@ -898,6 +916,9 @@
       const fCur = (g.curTarget - g.curAnim) * stiffness - g.curVel * damping;
       g.curVel += fCur * dt;
       g.curAnim += g.curVel * dt;
+      const eps = g.scaleMax * 2e-4;   // 0.054° of sweep: below the 0.1° write step
+      if (Math.abs(g.curTarget - g.curAnim) < eps && Math.abs(g.curVel) < eps) { g.curAnim = g.curTarget; g.curVel = 0; }
+      else busy = true;
 
       const curRatio = Math.min(1.015, Math.max(0, g.curAnim / g.scaleMax));
       const redThresh = g.def.redlinePct || 0.85;
@@ -909,11 +930,17 @@
       } else if (g.activeGen && curRatio > 0.03) {
         shakeAmp = 0.035 * (curRatio / redThresh);
       }
-      const wave = 0.78 * Math.sin(now * 0.048 + id.length * 2.3) + 0.22 * Math.sin(now * 0.117 + id.length * 5.1);
+      // The shake steps 30 times a second, not at the display rate: between steps the
+      // angle repeats, setHand skips it and nothing is redrawn.
+      const tq = Math.floor(now / 33.3) * 33.3;
+      const wave = 0.78 * Math.sin(tq * 0.048 + id.length * 2.3) + 0.22 * Math.sin(tq * 0.117 + id.length * 5.1);
       const jitter = shakeAmp * wave;
 
+      // A shake under 0.05° is invisible (the busy-generation tremor is at most 0.035°): it
+      // keeps no frames running. The redline shake (0.05°-0.42°) does.
+      if (shakeAmp >= 0.05) busy = true;
       const curDeg = -135 + curRatio * 270 + jitter;
-      g.elHandCur.setAttribute("transform", `rotate(${curDeg.toFixed(2)} 160 160)`);
+      setHand(g.elHandCur, curDeg);
 
       const inRed = (g.curTarget / g.scaleMax) >= redThresh;
       if (inRed !== g.bulbOn) {
@@ -925,13 +952,16 @@
       const fMax = (g.maxTarget - g.maxAnim) * 21.0 - g.maxVel * 6.8;
       g.maxVel += fMax * dt;
       g.maxAnim += g.maxVel * dt;
+      if (Math.abs(g.maxTarget - g.maxAnim) < eps && Math.abs(g.maxVel) < eps) { g.maxAnim = g.maxTarget; g.maxVel = 0; }
+      else busy = true;
 
       const maxRatio = Math.min(1.015, Math.max(0, g.maxAnim / g.scaleMax));
       const maxDeg = -135 + maxRatio * 270;
-      g.elHandMax.setAttribute("transform", `rotate(${maxDeg.toFixed(2)} 160 160)`);
+      setHand(g.elHandMax, maxDeg);
     }
 
-    requestAnimationFrame(animateNeedles);
+    if (busy) requestAnimationFrame(animateNeedles);
+    else needlesRunning = false;
   }
 
   // =========================================================================
@@ -1184,12 +1214,13 @@
 
     const tempLabel = st.hasCpuTemp ? "CPU TEMP" : (isGb10 ? "NODE TEMP" : "GPU TEMP");
     const map = {
-      tks:     { single: "TK/S",    sub: "DECODE TOK/S" },
-      kv:      { single: "KV USE",  sub: isGb10 ? "KV SHARD POOL" : "CONTEXT CACHE" },
-      prefill: { single: "PREFILL", sub: "PROMPT TOK/S" },
-      gpuload: { single: "GPU LOAD",    sub: isGb10 ? "GB10 UTIL %" : "CORE UTIL %" },
-      bw:      { single: isGb10 ? "RDMA BW" : "PCIE BW", sub: isGb10 ? "ROCE GB/S" : "PCIE GB/S" },
-      gputemp: { single: tempLabel, sub: "TEMPERATURE °C" }
+      // The dial face carries only the unit, as on a real gauge; the plaque names the metric.
+      tks:     { single: "TK/S",    sub: "TOK/S" },
+      kv:      { single: "KV USE",  sub: "%" },
+      prefill: { single: "PREFILL", sub: "TOK/S" },
+      gpuload: { single: "GPU LOAD",    sub: "%" },
+      bw:      { single: isGb10 ? "RDMA BW" : "PCIE BW", sub: "GB/S" },
+      gputemp: { single: tempLabel, sub: "°C" }
     };
 
     for (const mKey in map) {
@@ -2511,6 +2542,7 @@
   let pollInFlight = false;
   let pendingSample = false;
   async function sample1Hz() {
+    kickNeedles();
     if (simMode) {
       stepSimulation();
       return;
@@ -2937,7 +2969,7 @@
     syncModeUI();
     renderHUDAndStrip();
     drawScope(viewMode, targetSys);
-    requestAnimationFrame(animateNeedles);
+    kickNeedles();
     sample1Hz();
     setInterval(sample1Hz, 1000);
   });

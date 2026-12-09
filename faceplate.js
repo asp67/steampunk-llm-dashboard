@@ -547,8 +547,8 @@ const Kesselhaus = (() => {
           ${mirroredTile([x - 56, 521, 112, 51], [44,44,116,116])}
           <circle cx="160" cy="160" r="116" fill="url(#glass-overlay)"/>
           <g id="ticks-${id}">${ticks(def, def.defaultScale)}</g>
-          <text id="sub-${id}" x="160" y="229" text-anchor="middle" font-size="9" fill="#36271a"
-            font-family="Georgia, serif" letter-spacing=".85"></text>
+          <text id="sub-${id}" x="160" y="236" text-anchor="middle" font-size="${def.row === "hw" ? 23 : 17}"
+            font-weight="700" fill="#241709" font-family="Georgia, serif" letter-spacing=".6"></text>
           ${bulb(id)}
           <g id="hand-max-${id}" transform="rotate(-135 160 160)" filter="url(#photo-needle-shadow)">
             <path d="M157.3 166 157.6 150 159.6 57 160.7 57 162.8 150 162.9 166Z" fill="url(#photo-needle-black)"/>
