@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "endpoints": [
+    {
+      "enabled": true,
+      "tag": "NODE1",
+      "name": "Primary Inference Node",
+      "hwProfile": "rtx",
+      "connMode": "agent",
+      "agentUrl": "http://127.0.0.1:8026",
+      "inferenceUrl": "http://127.0.0.1:8024",
+      "peerAgents": "",
+      "maxSessions": 0
+    },
+    {
+      "enabled": false,
+      "tag": "NODE2",
+      "name": "Secondary Cluster / Node",
+      "hwProfile": "gb10",
+      "connMode": "agent",
+      "agentUrl": "",
+      "inferenceUrl": "",
+      "peerAgents": "",
+      "maxSessions": 0
+    }
+  ]
+}
