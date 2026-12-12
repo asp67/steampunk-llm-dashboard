@@ -2,7 +2,7 @@
 
 ![Kesselhaus Steampunk LLM Performance Dashboard — 12-Gauge Dual-Endpoint View](assets/preview.png)
 
-A zero-dependency steampunk boiler-house (*Kesselhaus*) telemetry console for monitoring up to **two live LLM inference servers** side-by-side across **3-Gauge**, **6-Gauge**, **Dual-6**, and **12-Gauge** views — supporting **Strata**, **TensorFold**, **llama.cpp**, and **vLLM** across **NVIDIA RTX** and **NVIDIA GB10 / DGX Spark** hardware.
+A zero-dependency steampunk boiler-house (*Kesselhaus*) telemetry console for monitoring up to **two live LLM inference servers** side-by-side across **3-Gauge**, **6-Gauge**, **Dual-6**, and **12-Gauge** views — supporting **Basalt**, **Strata**, **TensorFold**, **llama.cpp**, and **vLLM** across **NVIDIA RTX** and **NVIDIA GB10 / DGX Spark** hardware.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-d4a857.svg)](LICENSE)
 
@@ -18,8 +18,8 @@ A zero-dependency steampunk boiler-house (*Kesselhaus*) telemetry console for mo
   - Built on a high-resolution weathered cast-iron and tarnished-brass instrument cabinet (`assets/kesselhaus.png`) paired with a 1:1 minimum-error quilted cast-iron backplate (`assets/kesselhaus-iron.png`).
   - Dynamic 3-slice riveted brass plaques auto-size to render your custom **4-letter Knob Tags** (`SOURCE` switchgear & session banks) and **`KnobTag: DisplayTitle`** nameplates above each gauge bank.
   - Tactile rotary switches (`SOURCE`, `GAUGES`), toggle switches (`IDLE ZERO`, `SIMULATE`, `SETUP`), and a spring-return momentary `RESET MAX` flip switch with glowing indicator lamps.
-- **The Big 4 Inference Engines (Auto-Detected)**:
-  - **Strata** — live JSON `/metrics` (decode `tok/s`, prefill `tok/s`, KV occupancy, MTP draft acceptance, MoE expert hit rate, NVML hardware sensors).
+- **Supported Inference Engines (Auto-Detected)**:
+  - **Basalt & Strata** — live JSON `/metrics` + `/slots` (multi-slot concurrency via `live.slots` / `batch_slots`, decode & prefill `tok/s`, elastic KV occupancy, MTP draft acceptance, MoE expert hit rate, and native multi-GPU NVML hardware sensors).
   - **TensorFold** — `/health` + Prometheus `/metrics` (multi-node KV shard pools, NVMe prompt-cache spill, MTP draft acceptance).
   - **llama.cpp** — real-time 1 Hz `/slots` per-slot decode, prefill, and KV token tracking combined with scientific-notation Prometheus `/metrics`, `/v1/models`, and `/props` (including speculative MTP draft acceptance & prefix cache hit rate).
   - **vLLM (V0 & V1)** — live 1 Hz Prometheus `/metrics` + `vllm:cache_config_info` (true uncached prefill compute `tok/s`, inter-token decode `tok/s`, KV pool token capacity & auto concurrency, speculative MTP acceptance, and prefix cache hit rate).

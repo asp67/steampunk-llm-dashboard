@@ -6,7 +6,7 @@ Supports:
   - Hardware : NVIDIA RTX GPUs (VRAM, PCIe Gen/Width, live PCIe GB/s)
                NVIDIA GB10 / DGX Spark (Unified Memory, ConnectX-7 RoCEv2)
   - OS       : Windows & Linux (Python 3.8+ stdlib only — zero pip installs)
-  - Engines  : Bridges local Strata, TensorFold, llama.cpp, vLLM, SGLang,
+  - Engines  : Bridges local Basalt, Strata, TensorFold, llama.cpp, vLLM, SGLang,
                or OpenAI-compatible inference endpoints with CORS enabled,
                so the dashboard frontend only needs to connect to this agent.
 

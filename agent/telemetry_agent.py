@@ -6,7 +6,7 @@ Supports:
   - Operating Systems : Windows & Linux
   - GPU / SoC Targets : NVIDIA RTX series (discrete VRAM + PCIe Gen/Width + PCIe GB/s)
                         NVIDIA GB10 / Grace Blackwell (unified memory + ConnectX-7 RoCEv2 RDMA)
-  - Local Inference   : Bridges local Strata, TensorFold, vLLM, SGLang, llama.cpp, or OpenAI-compatible
+  - Local Inference   : Bridges local Strata, Basalt, TensorFold, vLLM, SGLang, llama.cpp, or OpenAI-compatible
                         endpoints over loopback so the browser frontend only needs to connect to this agent.
 
 Endpoints exposed (all with Access-Control-Allow-Origin: *):
@@ -576,7 +576,7 @@ def probe_inference(base_url, auth_header=None):
         "props_json": None,
     }
 
-    # 1. Probe /metrics (Strata returns JSON; TensorFold / vLLM / SGLang / llama.cpp return Prometheus text)
+    # 1. Probe /metrics (Strata & Basalt return JSON; TensorFold / vLLM / SGLang / llama.cpp return Prometheus text)
     try:
         st, ctype, raw = _http_get(f"{base}/metrics", timeout=1.05, auth_header=auth_header)
         if st == 200 and raw:
@@ -586,7 +586,22 @@ def probe_inference(base_url, auth_header=None):
                 mj = json.loads(stripped)
                 out["metrics_json"] = mj
                 if isinstance(mj, dict) and ("engine" in mj or "live" in mj or "hardware" in mj):
-                    out["engine_kind"] = "strata"
+                    eng_d = mj.get("engine") if isinstance(mj.get("engine"), dict) else {}
+                    live_d = mj.get("live") if isinstance(mj.get("live"), dict) else {}
+                    mdls_d = mj.get("models") if isinstance(mj.get("models"), list) else []
+                    is_basalt = (
+                        "batch_slots" in eng_d
+                        or isinstance(live_d.get("slots"), dict)
+                        or (mdls_d and isinstance(mdls_d[0], dict) and str(mdls_d[0].get("owned_by") or "").lower() == "basalt")
+                    )
+                    out["engine_kind"] = "basalt" if is_basalt else "strata"
+                    if is_basalt:
+                        try:
+                            st_s, _, raw_s = _http_get(f"{base}/slots", timeout=0.65, auth_header=auth_header)
+                            if st_s == 200 and raw_s and raw_s.lstrip().startswith("["):
+                                out["slots_json"] = json.loads(raw_s)
+                        except Exception:
+                            pass
                     return out
             else:
                 out["metrics_prom"] = raw
@@ -608,7 +623,9 @@ def probe_inference(base_url, auth_header=None):
             if stripped.startswith("{"):
                 hj = json.loads(stripped)
                 out["health_json"] = hj
-                if isinstance(hj, dict) and ("kv_shard" in hj or "max_batch_size" in hj or "live" in hj):
+                if isinstance(hj, dict) and str(hj.get("service") or "").lower() == "basalt":
+                    out["engine_kind"] = "basalt"
+                elif isinstance(hj, dict) and ("kv_shard" in hj or "max_batch_size" in hj or "live" in hj):
                     out["engine_kind"] = "tensorfold"
     except Exception:
         pass
@@ -634,20 +651,23 @@ def probe_inference(base_url, auth_header=None):
     mdl_list = (out["models_json"] or {}).get("data") if isinstance(out["models_json"], dict) else None
     if isinstance(mdl_list, list) and mdl_list and isinstance(mdl_list[0], dict):
         owned_by = str(mdl_list[0].get("owned_by") or "").lower()
-        if owned_by == "llamacpp" and out["engine_kind"] in ("unknown", "openai"):
+        if owned_by == "basalt" and out["engine_kind"] in ("unknown", "openai"):
+            out["engine_kind"] = "basalt"
+        elif owned_by == "llamacpp" and out["engine_kind"] in ("unknown", "openai"):
             out["engine_kind"] = "llamacpp"
         elif owned_by == "vllm" and out["engine_kind"] in ("unknown", "openai"):
             out["engine_kind"] = "vllm"
         elif out["engine_kind"] == "unknown":
             out["engine_kind"] = "openai"
 
-    # 4. Probe /slots (1 Hz live per-slot decode, prefill & KV token tracking on llama.cpp)
-    if out["engine_kind"] in ("llamacpp", "openai", "unknown") and out["reachable"]:
+    # 4. Probe /slots (1 Hz live per-slot decode, prefill & KV token tracking on llama.cpp / Basalt)
+    if out["engine_kind"] in ("basalt", "llamacpp", "openai", "unknown") and out["reachable"]:
         try:
             st, _, raw = _http_get(f"{base}/slots", timeout=0.75, auth_header=auth_header)
             if st == 200 and raw.lstrip().startswith("["):
                 out["slots_json"] = json.loads(raw)
-                out["engine_kind"] = "llamacpp"
+                if out["engine_kind"] != "basalt":
+                    out["engine_kind"] = "llamacpp"
         except Exception:
             pass
 
@@ -656,8 +676,11 @@ def probe_inference(base_url, auth_header=None):
         p_cached = _PROPS_CACHE.get(base)
         if p_cached and (now - p_cached[0] < 30.0):
             out["props_json"] = p_cached[1]
-            if isinstance(p_cached[1], dict) and "default_generation_settings" in p_cached[1]:
-                out["engine_kind"] = "llamacpp"
+            if isinstance(p_cached[1], dict):
+                if "basalt" in p_cached[1] or str(p_cached[1].get("build_info") or "").lower().startswith("basalt"):
+                    out["engine_kind"] = "basalt"
+                elif "default_generation_settings" in p_cached[1]:
+                    out["engine_kind"] = "llamacpp"
         else:
             try:
                 st, _, raw = _http_get(f"{base}/props", timeout=0.75, auth_header=auth_header)
@@ -665,8 +688,11 @@ def probe_inference(base_url, auth_header=None):
                     prp = json.loads(raw)
                     _PROPS_CACHE[base] = (now, prp)
                     out["props_json"] = prp
-                    if isinstance(prp, dict) and ("default_generation_settings" in prp or "total_slots" in prp):
-                        out["engine_kind"] = "llamacpp"
+                    if isinstance(prp, dict):
+                        if "basalt" in prp or str(prp.get("build_info") or "").lower().startswith("basalt"):
+                            out["engine_kind"] = "basalt"
+                        elif "default_generation_settings" in prp or "total_slots" in prp:
+                            out["engine_kind"] = "llamacpp"
                 else:
                     _PROPS_CACHE[base] = (now, None)
             except Exception:

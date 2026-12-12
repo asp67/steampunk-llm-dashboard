@@ -426,7 +426,7 @@
         <div>
           <div class="cfg-sec-head">1. CROSS-PLATFORM TELEMETRY AGENT PACKAGE (WINDOWS &amp; LINUX · RTX &amp; GB10)</div>
           <div class="cfg-help">
-            Deploy <strong>only this zero-dependency Python 3 agent</strong> on any target machine. It reads NVIDIA RTX (VRAM, PCIe Gen/Width, live PCIe GB/s) &amp; GB10 (Unified Memory, ConnectX-7 RoCEv2 RDMA) hardware sensors and bridges the machine's local inference server (Strata, TensorFold, llama.cpp, vLLM) with CORS enabled.
+            Deploy <strong>only this zero-dependency Python 3 agent</strong> on any target machine. It reads NVIDIA RTX (VRAM, PCIe Gen/Width, live PCIe GB/s) &amp; GB10 (Unified Memory, ConnectX-7 RoCEv2 RDMA) hardware sensors and bridges the machine's local inference server (Basalt, Strata, TensorFold, llama.cpp, vLLM) with CORS enabled.
           </div>
           <div class="cfg-cmd-box">
             <strong>Windows:</strong> Extract ZIP &amp; run <code>start_agent_windows.bat</code><br>
@@ -1355,14 +1355,22 @@
       });
   }
 
-  function computeStrataKvPct(live, eng, lastReq) {
+  function computeStrataKvPct(live, eng, lastReq, slotsJson = null) {
+    if (Array.isArray(slotsJson) && slotsJson.length > 0 && slotsJson.some((s) => s && s.ctx_used != null)) {
+      const used = slotsJson.reduce((acc, s) => acc + Math.max(0, Number(s && s.ctx_used) || 0), 0);
+      const slotCapSum = slotsJson.reduce((acc, s) => acc + Math.max(0, Number(s && s.n_ctx) || 0), 0);
+      const poolCap = Number(eng && eng.elastic_kv_ceiling) || slotCapSum || Number(eng && (eng.max_context || eng.context)) || 0;
+      if (poolCap > 0) {
+        return { pct: Math.min(100, (used / poolCap) * 100), usedTokens: used, ctxTokens: poolCap };
+      }
+    }
     const ctx = (eng && (eng.max_context || eng.context)) || 0;
     if (!ctx) return { pct: 0, usedTokens: 0, ctxTokens: 0 };
     let cached = 0, read = 0, answer = 0;
     if (live && (live.state === "reading" || live.state === "generating")) {
       const p = live.prompt_tokens || 0;
       cached = Math.min(live.reused || 0, p);
-      read = live.state === "generating" ? p - cached : Math.min(Math.max(0, (live.prompt_read || 0) - cached), p - cached);
+      read = live.state === "generating" ? p - cached : Math.min(Math.max(0, (live.prompt_read || p) - cached), p - cached);
       answer = live.state === "generating" ? Math.max(0, live.generated || 0) : 0;
     } else if ((!live || live.state === "idle") && lastReq && !(eng.gen != null && lastReq.gen != null && lastReq.gen !== eng.gen)) {
       cached = (lastReq.prompt_tokens || 0) + (lastReq.output_tokens || 0);
@@ -1427,15 +1435,16 @@
     if (!base || base === "none") return inf;
 
     const nowMs = Date.now();
-    const skipLlamaEndpoints = slotState && ["strata", "tensorfold", "vllm"].includes(slotState.knownEngine);
+    const skipSlotsEndpoint = slotState && ["strata", "tensorfold", "vllm"].includes(slotState.knownEngine);
+    const skipPropsEndpoint = slotState && ["strata", "basalt", "tensorfold", "vllm"].includes(slotState.knownEngine);
     const needMetaRefresh = !slotState || slotState.modelCachedFor !== base || (nowMs - (slotState.modelsCacheTs || 0) > 30000);
 
     const [mRes, hRes, sRes, modelsRes, propsRes] = await Promise.all([
       fetchUrlWithProxyFallback(`${base}/metrics`, slotState, 1300).catch(() => null),
       fetchUrlWithProxyFallback(`${base}/health`, slotState, 1100).catch(() => null),
-      skipLlamaEndpoints ? Promise.resolve(null) : fetchUrlWithProxyFallback(`${base}/slots`, slotState, 1100).catch(() => null),
+      skipSlotsEndpoint ? Promise.resolve(null) : fetchUrlWithProxyFallback(`${base}/slots`, slotState, 1100).catch(() => null),
       needMetaRefresh ? fetchUrlWithProxyFallback(`${base}/v1/models`, slotState, 1100).catch(() => null) : Promise.resolve(null),
-      (!skipLlamaEndpoints && needMetaRefresh) ? fetchUrlWithProxyFallback(`${base}/props`, slotState, 1100).catch(() => null) : Promise.resolve(null)
+      (!skipPropsEndpoint && needMetaRefresh) ? fetchUrlWithProxyFallback(`${base}/props`, slotState, 1100).catch(() => null) : Promise.resolve(null)
     ]);
 
     if (mRes && mRes.ok) {
@@ -1444,8 +1453,14 @@
       if (txt.trimStart().startsWith("{")) {
         try {
           inf.metrics_json = JSON.parse(txt);
-          if (inf.metrics_json.engine || inf.metrics_json.live || inf.metrics_json.hardware) {
-            inf.engine_kind = "strata";
+          const mj = inf.metrics_json;
+          if (mj.engine || mj.live || mj.hardware) {
+            const isBasalt = Boolean(
+              (mj.engine && mj.engine.batch_slots != null)
+              || (mj.live && mj.live.slots && typeof mj.live.slots === "object")
+              || (Array.isArray(mj.models) && mj.models[0] && String(mj.models[0].owned_by || "").toLowerCase() === "basalt")
+            );
+            inf.engine_kind = isBasalt ? "basalt" : "strata";
           }
         } catch (_) {}
       } else {
@@ -1456,7 +1471,7 @@
       }
     }
 
-    if (inf.engine_kind !== "strata" && hRes && hRes.ok) {
+    if (!["strata", "basalt"].includes(inf.engine_kind) && hRes && hRes.ok) {
       const hTxt = await hRes.text();
       inf.reachable = true;
       if (hTxt.trimStart().startsWith("{")) {
@@ -1475,7 +1490,7 @@
         try {
           inf.slots_json = JSON.parse(sTxt);
           inf.reachable = true;
-          if (!["strata", "tensorfold", "vllm"].includes(inf.engine_kind)) {
+          if (!["strata", "basalt", "tensorfold", "vllm"].includes(inf.engine_kind)) {
             inf.engine_kind = "llamacpp";
           }
         } catch (_) {}
@@ -1509,9 +1524,11 @@
     }
 
     const m0 = inf.models_json && Array.isArray(inf.models_json.data) ? inf.models_json.data[0] : null;
-    if (!["strata", "tensorfold", "vllm"].includes(inf.engine_kind)) {
+    if (!["strata", "basalt", "tensorfold", "vllm"].includes(inf.engine_kind)) {
       const ownedBy = m0 && m0.owned_by ? String(m0.owned_by).toLowerCase() : "";
-      if (ownedBy === "vllm") {
+      if (ownedBy === "basalt") {
+        inf.engine_kind = "basalt";
+      } else if (ownedBy === "vllm") {
         inf.engine_kind = "vllm";
       } else if (ownedBy === "llamacpp" || (inf.props_json && (inf.props_json.default_generation_settings || inf.props_json.total_slots != null))) {
         inf.engine_kind = "llamacpp";
@@ -1693,8 +1710,8 @@
         if (pMdl && (!st.model || st.model === "--")) st.model = String(pMdl).toUpperCase();
       }
 
-      // --- CASE A: STRATA ENGINE JSON ---
-      if (inf.engine_kind === "strata" && inf.metrics_json) {
+      // --- CASE A: STRATA / BASALT ENGINE JSON ---
+      if ((inf.engine_kind === "strata" || inf.engine_kind === "basalt") && inf.metrics_json) {
         const m = inf.metrics_json;
         const eng = m.engine || {};
         const live = m.live || {};
@@ -1704,29 +1721,62 @@
         const reqs = Array.isArray(m.requests) ? m.requests : [];
         const totals = m.totals || {};
         const lastReq = reqs[0] || null;
+        const bestDec = (m.best && m.best.decode && m.best.decode.tok_s) || 0;
+        const bestPre = (m.best && m.best.prefill && m.best.prefill.tok_s) || 0;
+        const hwGpu0 = (Array.isArray(hw.gpus) && hw.gpus[0]) || {};
+        const hwStGpu0 = (Array.isArray(hwSt.gpus) && hwSt.gpus[0]) || {};
+        const histGpu0 = (Array.isArray(hist.gpus) && hist.gpus[0]) || {};
+        const histGpuUtil = Array.isArray(hist.gpu_util) ? hist.gpu_util : (Array.isArray(histGpu0.util) ? histGpu0.util : null);
+        const histGpuTemp = Array.isArray(hist.gpu_temp) ? hist.gpu_temp : (Array.isArray(histGpu0.temp) ? histGpu0.temp : null);
+        const histPcieRx = Array.isArray(hist.gpu_pcie_rx_mb) ? hist.gpu_pcie_rx_mb : (Array.isArray(histGpu0.pcie_rx_mb) ? histGpu0.pcie_rx_mb : null);
+        const histPcieTx = Array.isArray(histGpu0.pcie_tx_mb) ? histGpu0.pcie_tx_mb : null;
+        const isBasalt = inf.engine_kind === "basalt"
+          || eng.batch_slots != null
+          || Boolean(live.slots && typeof live.slots === "object")
+          || Boolean(Array.isArray(m.models) && m.models[0] && String(m.models[0].owned_by || "").toLowerCase() === "basalt")
+          || Boolean(inf.health_json && String(inf.health_json.service || "").toLowerCase() === "basalt");
 
-        const gName = (agHw && agHw.gpuName) || hwSt.gpu_name || "NVIDIA GPU";
+        const gName = (agHw && agHw.gpuName) || hwSt.gpu_name || hwStGpu0.name || "NVIDIA GPU";
         if (!agHw) {
           st.detectedProfile = /GB10|GRACE|SPARK/i.test(gName) ? "gb10" : "rtx";
         }
         applySlotGaugeLabels(slotIdx);
         const effGb10 = ((epCfg.hwProfile !== "auto") ? epCfg.hwProfile : st.detectedProfile) === "gb10";
 
-        if (!st.seededHist && Array.isArray(hist.tok_s) && Array.isArray(hist.gpu_util)) {
+        if (!st.seededHist && Array.isArray(hist.tok_s) && Array.isArray(histGpuUtil)) {
           st.seededHist = true;
-          const len = Math.min(SCOPE_LEN, hist.tok_s.length, hist.gpu_util.length);
+          const len = Math.min(SCOPE_LEN, hist.tok_s.length, histGpuUtil.length);
           for (let i = 0; i < len; i++) {
             histEp[slotIdx].tks[SCOPE_LEN - len + i] = hist.tok_s[hist.tok_s.length - len + i] || 0;
-            histEp[slotIdx].gpu[SCOPE_LEN - len + i] = hist.gpu_util[hist.gpu_util.length - len + i] || 0;
+            histEp[slotIdx].gpu[SCOPE_LEN - len + i] = histGpuUtil[histGpuUtil.length - len + i] || 0;
           }
         }
 
         const state = live.state || "idle";
-        const isGen = state === "generating" || state === "reading";
+        const liveSlots = (live.slots && typeof live.slots === "object" && !Array.isArray(live.slots)) ? live.slots : null;
+        const slotsArr = Array.isArray(inf.slots_json) ? inf.slots_json : [];
+        const isReadingPhase = state === "reading" || Boolean(live.phase && /reading|prefill/i.test(live.phase));
+        const isGen = state === "generating" || state === "reading" || Boolean(liveSlots && liveSlots.active > 0);
 
-        // Sessions: Strata advertises slots/parallel if multi-slot, else 1 active stream
-        const autoAllowed = eng.max_batch_size || eng.n_parallel || eng.parallel || eng.slots || eng.max_concurrent || 1;
-        const runningSess = live.running != null ? live.running : (live.connections != null ? live.connections : (isGen ? 1 : 0));
+        // Sessions: Basalt exposes live.slots.{total,active} & engine.batch_slots; Strata exposes max_batch_size/n_parallel/slots
+        const autoAllowed = (liveSlots && liveSlots.total)
+          || eng.batch_slots
+          || (slotsArr.length > 0 ? slotsArr.length : 0)
+          || eng.max_batch_size
+          || eng.n_parallel
+          || eng.parallel
+          || (typeof eng.slots === "number" ? eng.slots : 0)
+          || eng.max_concurrent
+          || 1;
+        const runningSess = (liveSlots && typeof liveSlots.active === "number")
+          ? liveSlots.active
+          : (slotsArr.length > 0
+              ? slotsArr.filter((s) => Boolean(s && s.is_processing)).length
+              : (live.running != null
+                  ? live.running
+                  : (live.connections != null
+                      ? live.connections
+                      : (typeof eng.running === "number" ? Math.max(eng.running, isGen ? 1 : 0) : (isGen ? 1 : 0)))));
         st.allowedSessions = autoAllowed;
         st.runningSessions = runningSess;
         renderSessionLamps(st);
@@ -1742,11 +1792,11 @@
         } else if (state === "idle" && holdLastOnIdle && lastReq && lastReq.decode_tok_s > 0) {
           curTks = lastReq.decode_tok_s;
         }
-        const peakTks = ignorePeaks ? 0 : Math.max(maxOfArray(hist.tok_s), ...reqs.map((r) => r.decode_tok_s || 0));
+        const peakTks = ignorePeaks ? 0 : Math.max(bestDec, maxOfArray(hist.tok_s), ...reqs.map((r) => r.decode_tok_s || 0));
         updateGaugeValue(`${pfx}_tks`, curTks, peakTks, state === "generating");
 
         // 2. KV USE
-        const kvInfo = computeStrataKvPct(live, eng, lastReq);
+        const kvInfo = computeStrataKvPct(live, eng, lastReq, slotsArr);
         let peakKv = 0;
         if (!ignorePeaks && kvInfo.ctxTokens > 0) {
           for (const r of reqs) {
@@ -1763,10 +1813,10 @@
           return rt > 0 ? rt / (r.prompt_ms / 1000) : 0;
         };
         let curPre = 0;
-        if (state === "reading") {
+        if (isReadingPhase) {
           if (live.prefill_tok_s_mean > 0) curPre = live.prefill_tok_s_mean;
-          else if (live.elapsed_s > 0 && live.prompt_read > (live.reused || 0)) {
-            curPre = (live.prompt_read - (live.reused || 0)) / live.elapsed_s;
+          else if (live.elapsed_s > 0 && (live.prompt_read || live.prompt_tokens) > (live.reused || 0)) {
+            curPre = ((live.prompt_read || live.prompt_tokens) - (live.reused || 0)) / live.elapsed_s;
           }
         } else if (holdLastOnIdle) {
           if (state === "generating" && live.prefill_tok_s_mean > 0) curPre = live.prefill_tok_s_mean;
@@ -1774,35 +1824,41 @@
           else {
             for (const r of reqs) { const rate = calcPre(r); if (rate > 0) { curPre = rate; break; } }
             if (curPre === 0 && totals.prompt_ms > 0) {
-              const tr = Math.max(0, (totals.prompt_tokens || 0) - (totals.reused || 0));
+              const tr = Math.max(0, (totals.prompt_tokens || totals.prompt || 0) - (totals.reused || 0));
               if (tr > 0) curPre = tr / (totals.prompt_ms / 1000);
             }
           }
         }
-        const peakPre = ignorePeaks ? 0 : Math.max(maxOfArray(hist.prefill_tok_s_mean), ...reqs.map(calcPre));
-        updateGaugeValue(`${pfx}_prefill`, curPre, peakPre, state === "reading");
+        const peakPre = ignorePeaks ? 0 : Math.max(bestPre, maxOfArray(hist.prefill_tok_s_mean), ...reqs.map(calcPre));
+        updateGaugeValue(`${pfx}_prefill`, curPre, peakPre, isReadingPhase);
 
-        // 4, 5, 6. Hardware (prefer agent HW if present for multi-node/RoCE, else Strata's NVML)
-        const gpuUtil = agHw ? agHw.avgGpu : (hw.gpu_util ?? 0);
+        // 4, 5, 6. Hardware (prefer agent HW if present for multi-node/RoCE, else Basalt/Strata NVML)
+        const gpuUtil = agHw ? agHw.avgGpu : (hw.gpu_util ?? hwGpu0.util ?? 0);
+        const nativePcieGb = ((hw.gpu_pcie_rx_mb ?? hwGpu0.pcie_rx_mb ?? 0) + (hw.gpu_pcie_tx_mb ?? hwGpu0.pcie_tx_mb ?? 0)) / 1024;
         const bwGb = effGb10
-          ? (agHw ? agHw.maxRoce : (((hw.gpu_pcie_rx_mb || 0) + (hw.gpu_pcie_tx_mb || 0)) / 1024))
-          : (agHw && agHw.maxPcie > 0 ? agHw.maxPcie : (((hw.gpu_pcie_rx_mb || 0) + (hw.gpu_pcie_tx_mb || 0)) / 1024));
-        const gpuTemp = agHw && agHw.maxTemp > 0 ? agHw.maxTemp : (hw.gpu_temp ?? 0);
+          ? (agHw ? agHw.maxRoce : nativePcieGb)
+          : (agHw && agHw.maxPcie > 0 ? agHw.maxPcie : nativePcieGb);
+        const gpuTemp = agHw && agHw.maxTemp > 0 ? agHw.maxTemp : (hw.gpu_temp ?? hwGpu0.temp ?? 0);
+        const histPeakPcieGb = histPcieRx
+          ? (histPcieTx
+              ? maxOfArray(histPcieRx.map((rx, idx) => ((rx || 0) + (histPcieTx[idx] || 0)) / 1024))
+              : maxOfArray(histPcieRx) / 1024)
+          : 0;
 
-        updateGaugeValue(`${pfx}_gpuload`, gpuUtil, ignorePeaks ? 0 : maxOfArray(hist.gpu_util), isGen);
-        updateGaugeValue(`${pfx}_bw`, bwGb, ignorePeaks ? 0 : maxOfArray(hist.gpu_pcie_rx_mb) / 1024, isGen);
+        updateGaugeValue(`${pfx}_gpuload`, gpuUtil, ignorePeaks ? 0 : maxOfArray(histGpuUtil), isGen);
+        updateGaugeValue(`${pfx}_bw`, bwGb, ignorePeaks ? 0 : histPeakPcieGb, isGen);
         updateTemperatureGauge(st, agHw?.cpuTemp || hw.cpu_temp_c, gpuTemp,
-          ignorePeaks ? 0 : maxOfArray(hist.gpu_temp), isGen);
+          ignorePeaks ? 0 : maxOfArray(histGpuTemp), isGen);
 
-        const vUsedB = hw.gpu_mem_used || (agHw ? agHw.vUsed : 0);
-        const vTotB  = hw.gpu_mem_total || (agHw ? agHw.vTot : 0);
-        const pwrW   = hw.gpu_power != null ? hw.gpu_power : (agHw ? agHw.sumPwr : null);
-        const limW   = hw.gpu_power_limit || (agHw ? agHw.sumLim : 0);
-        const pGen   = hw.gpu_pcie_gen_max || hw.gpu_pcie_gen || (agHw ? agHw.pcieGen : 0);
-        const pWid   = hw.gpu_pcie_width || (agHw ? agHw.pcieWidth : 0);
+        const vUsedB = hw.gpu_mem_used || hwGpu0.mem_used || (agHw ? agHw.vUsed : 0);
+        const vTotB  = hw.gpu_mem_total || hwGpu0.mem_total || (agHw ? agHw.vTot : 0);
+        const pwrW   = hw.gpu_power != null ? hw.gpu_power : (hwGpu0.power != null ? hwGpu0.power : (agHw ? agHw.sumPwr : null));
+        const limW   = hw.gpu_power_limit || hwGpu0.power_limit || (agHw ? agHw.sumLim : 0);
+        const pGen   = hw.gpu_pcie_gen_max || hw.gpu_pcie_gen || hwGpu0.pcie_gen_max || hwGpu0.pcie_gen || (agHw ? agHw.pcieGen : 0);
+        const pWid   = hw.gpu_pcie_width || hwGpu0.pcie_width || (agHw ? agHw.pcieWidth : 0);
 
         st.ok = true;
-        st.engineName = "STRATA";
+        st.engineName = isBasalt ? "BASALT" : "STRATA";
         st.model = (eng.model || st.model || "MODEL").toUpperCase();
         st.ctx = eng.max_context ? `${Math.round(eng.max_context / 1024)}K CTX` : "";
         st.memLabel = effGb10 ? "UNIFIED<br>MEMORY" : "VRAM<br>ALLOCATION";
@@ -1811,8 +1867,17 @@
         const fmtTok = (n) => n >= 1000 ? `${(n / 1000).toFixed(0)}K` : String(Math.round(n));
         st.stat3Label = "CONTEXT<br>TOKENS";
         st.stat3Val = kvInfo.ctxTokens ? `${fmtTok(kvInfo.usedTokens)}/${Math.round(kvInfo.ctxTokens / 1024)}K` : "--";
+
+        let draftsOff = totals.drafts_offered || 0;
+        let draftsAcc = totals.drafts_accepted || 0;
+        if (!(draftsOff > 0) && reqs.length > 0) {
+          for (const r of reqs) {
+            draftsOff += r.drafts_offered || 0;
+            draftsAcc += r.drafts_accepted || 0;
+          }
+        }
         st.stat4Label = "MTP DRAFT<br>ACCEPT";
-        st.stat4Val = totals.drafts_offered > 0 ? `${((totals.drafts_accepted / totals.drafts_offered) * 100).toFixed(1)} %` : "-- %";
+        st.stat4Val = draftsOff > 0 ? `${((draftsAcc / draftsOff) * 100).toFixed(1)} %` : "-- %";
         st.stat5Label = "MOE EXPERT<br>HIT";
         st.stat5Val = lastReq && lastReq.hit_rate != null ? `${(lastReq.hit_rate * 100).toFixed(1)} %` : "-- %";
         st.stat6Label = "HOST CPU<br>&amp; RAM";
@@ -1821,13 +1886,14 @@
         st.stat6Val = `${cpuP != null ? Math.round(cpuP) : "--"}% · ${ramB ? (ramB / 1073741824).toFixed(0) : "--"} GB`;
 
         const busSpec = effGb10 ? "UNIFIED SOC" : (pGen ? `PCIE GEN${pGen} x${pWid || 16}` : "");
-        const expSpec = eng.expert_slots ? `${eng.expert_slots}/${eng.experts} MOE EXPERTS` : st.model;
-        st.plaqueText = [epCfg.name || gName, busSpec ? `${busSpec} (${Math.round(gpuTemp)}°C)` : `${Math.round(gpuTemp)}°C`, expSpec, `MEM ${st.memVal}`, `PWR ${st.pwrVal}`]
+        const expTotal = eng.experts || eng.expert_total;
+        const expSpec = eng.expert_slots && expTotal ? `${eng.expert_slots}/${expTotal} MOE EXPERTS` : st.model;
+        st.plaqueText = [epCfg.name || gName, st.engineName, busSpec ? `${busSpec} (${Math.round(gpuTemp)}°C)` : `${Math.round(gpuTemp)}°C`, expSpec, `MEM ${st.memVal}`, `PWR ${st.pwrVal}`]
           .filter(Boolean).join(" · ");
 
         st.tks = state === "generating" ? curTks : (hw.tok_s || 0);
         st.gpu = gpuUtil;
-        st.led = state === "generating" ? "gen" : state === "reading" ? "read" : "ok";
+        st.led = state === "generating" ? "gen" : isReadingPhase ? "read" : "ok";
         return;
       }
 
@@ -2674,8 +2740,17 @@
         let extra = "";
         const m0 = inf.models_json && Array.isArray(inf.models_json.data) ? inf.models_json.data[0] : null;
         if (inf.metrics_json && inf.metrics_json.engine) {
-          mdl = inf.metrics_json.engine.model || "";
-          sess = inf.metrics_json.engine.max_batch_size || inf.metrics_json.engine.n_parallel || 1;
+          const mj = inf.metrics_json;
+          const mjLive = mj.live || {};
+          mdl = mj.engine.model || "";
+          sess = (mjLive.slots && mjLive.slots.total)
+            || mj.engine.batch_slots
+            || (Array.isArray(inf.slots_json) && inf.slots_json.length > 0 ? inf.slots_json.length : 0)
+            || mj.engine.max_batch_size
+            || mj.engine.n_parallel
+            || 1;
+          const ctx = mj.engine.max_context || mj.engine.context || 0;
+          if (ctx > 0) extra = ` · ${Math.round(ctx / 1024)}K ctx`;
         } else if (inf.engine_kind === "llamacpp") {
           mdl = (m0 && m0.id) || (inf.props_json && inf.props_json.model_alias) || "";
           sess = Array.isArray(inf.slots_json) && inf.slots_json.length > 0
